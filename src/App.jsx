@@ -3,6 +3,7 @@ import { SalaryDataProvider, useSalaryDataStatus } from "./lib/SalaryDataContext
 import Nav from "./components/Nav";
 import Calculator from "./components/Calculator";
 import Footer from "./components/Footer";
+import { Analytics } from "@vercel/analytics/react";
 
 function LoadingScreen() {
   return <p className="px-6 py-24 text-sm text-ink/50 max-w-5xl mx-auto">Loading salary and price data…</p>;
