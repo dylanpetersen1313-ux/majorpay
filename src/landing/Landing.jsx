@@ -96,7 +96,18 @@ function Hero() {
   return (
     <section id="calculator" className="relative scroll-mt-0 pt-28 sm:pt-32 pb-20 sm:pb-28 text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-10">
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
+          className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur px-3.5 py-1.5 text-xs sm:text-[13px] text-white/85"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-mint" />
+          Federal data · {fmt(stats.schoolCount)} colleges and growing
+          <span className="hidden sm:inline"> · {fmt(stats.majorCount)} majors</span>
+        </motion.p>
+
+        <div className="mt-5 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-10">
           <h1 className="font-display font-normal tracking-[-0.03em] leading-[0.95] text-[clamp(2.6rem,6.4vw,5.6rem)]">
             <RevealLine delay={0.35}>Know the price.</RevealLine>
             <RevealLine delay={0.5} className="italic text-mint">Know the payoff.</RevealLine>
@@ -108,9 +119,6 @@ function Hero() {
             className="text-white/65 max-w-sm lg:text-right lg:pb-3"
           >
             Pick a school and a major to see what it costs and what graduates earn. Compare up to five.
-            <span className="block mt-2 text-sm text-white/45">
-              {fmt(stats.schoolCount)} colleges so far, all from U.S. Department of Education data.
-            </span>
           </motion.p>
         </div>
 
