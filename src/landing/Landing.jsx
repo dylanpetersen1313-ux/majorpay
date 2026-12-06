@@ -137,7 +137,8 @@ function Hero() {
           className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur px-3.5 py-1.5 text-xs sm:text-[13px] text-white/85"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-          Federal data · {fmt(stats.schoolCount)} colleges · {fmt(stats.majorCount)} majors
+          Federal data · {fmt(stats.schoolCount)} colleges and growing
+          <span className="hidden sm:inline"> · {fmt(stats.majorCount)} majors</span>
         </motion.p>
 
         <h1 className="mt-6 font-display font-normal tracking-[-0.03em] leading-[0.92] text-[clamp(3rem,10vw,9.5rem)]">
