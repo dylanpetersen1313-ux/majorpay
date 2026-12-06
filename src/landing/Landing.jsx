@@ -3,19 +3,17 @@ import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowRight, ArrowDown, ArrowUpRight, Calculator } from "lucide-react";
+import { ArrowUp, ArrowDown, Calculator } from "lucide-react";
 import stats from "virtual:landing-stats";
 import Footer from "../components/Footer";
+import { CalculatorCard } from "../components/Calculator";
+import { SalaryDataProvider, useSalaryDataStatus } from "../lib/SalaryDataContext";
 import { formatMoney } from "../lib/format";
 import { CONTACT_EMAIL, TIKTOK_HANDLE, TIKTOK_URL } from "../lib/contact";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-// Self-hosted so it loads reliably on every device. Phones get a tall crop
-// sized for portrait screens; larger screens get the wide 2400px version.
-const HERO_IMAGE = { desktop: "/hero/campus-desktop.jpg", mobile: "/hero/campus-mobile.jpg" };
-const HERO_CREDIT = { name: "Camilo Botia", href: "https://unsplash.com/photos/k4vFDPJoDZk" };
-const CALCULATOR = "/calculator/";
+const CALCULATOR = "#calculator";
 
 const EASE = [0.22, 1, 0.36, 1];
 const fmt = (n) => n.toLocaleString("en-US");
@@ -55,7 +53,7 @@ function LandingNav() {
             <span className="absolute inset-0 rounded-full bg-mint/60 animate-ping opacity-30 group-hover:opacity-0 pointer-events-none" aria-hidden="true" />
             <Calculator size={17} strokeWidth={2.5} className="relative" />
             <span className="relative">Cost calculator</span>
-            <ArrowUpRight size={17} strokeWidth={2.5} className="relative transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUp size={17} strokeWidth={2.5} className="relative transition-transform group-hover:-translate-y-0.5" />
           </a>
         </nav>
       </div>
@@ -82,58 +80,26 @@ function RevealLine({ children, delay, className = "" }) {
   );
 }
 
-function Hero() {
-  const root = useRef(null);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      const scrub = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
-      // The photo's zoom-on-scroll runs only on larger screens: iPhone Safari
-      // can drop a large, constantly transformed image and show nothing.
-      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
-        gsap.to("[data-hero-image]", { yPercent: 14, scale: 1.12, ease: "none", scrollTrigger: scrub });
-      });
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.to("[data-hero-copy]", { yPercent: -18, opacity: 0, ease: "none", scrollTrigger: { ...scrub, end: "70% top" } });
-        gsap.to("[data-hero-shade]", { opacity: 1, ease: "none", scrollTrigger: scrub });
-      });
-    },
-    { scope: root }
-  );
-
+function CalculatorLoader() {
+  const { ready, error } = useSalaryDataStatus();
+  if (ready) return <CalculatorCard />;
   return (
-    <section ref={root} className="relative h-[100svh] min-h-[640px] overflow-hidden bg-forest text-white">
-      <motion.div
-        className="absolute inset-0"
-        initial={{ scale: 1.14 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 2.2, ease: EASE }}
-      >
-        <picture>
-          <source media="(max-width: 767px)" srcSet={HERO_IMAGE.mobile} />
-          <img
-            data-hero-image
-            src={HERO_IMAGE.desktop}
-            alt="A long modern campus building above a green lawn at sunset"
-            className="h-full w-full object-cover object-center md:object-[50%_35%]"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </picture>
-      </motion.div>
+    <div className="rounded-3xl bg-paper shadow-[0_40px_100px_-40px_rgba(0,0,0,0.6)] p-6 sm:p-10 min-h-[360px] flex items-center justify-center">
+      <p className={`text-sm text-ink/55 ${error ? "" : "animate-pulse"}`}>
+        {error ? "Couldn't load the salary data. Try refreshing the page." : "Loading salary and price data…"}
+      </p>
+    </div>
+  );
+}
 
-      {/* Green wash: keeps text legible and ties the photo to the brand. */}
-      <div className="absolute inset-0 bg-forest/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/45 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-forest/75 via-forest/15 to-transparent" />
-      <div data-hero-shade className="absolute inset-0 bg-forest opacity-0" />
-
-      <div data-hero-copy className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-8 flex flex-col justify-end pb-16 sm:pb-20">
+function Hero() {
+  return (
+    <section id="calculator" className="relative scroll-mt-0 pt-28 sm:pt-32 pb-20 sm:pb-28 text-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: EASE, delay: 0.5 }}
+          transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
           className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur px-3.5 py-1.5 text-xs sm:text-[13px] text-white/85"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-mint" />
@@ -141,45 +107,65 @@ function Hero() {
           <span className="hidden sm:inline"> · {fmt(stats.majorCount)} majors</span>
         </motion.p>
 
-        <h1 className="mt-6 font-display font-normal tracking-[-0.03em] leading-[0.92] text-[clamp(3rem,10vw,9.5rem)]">
-          <RevealLine delay={0.55}>Know the price.</RevealLine>
-          <RevealLine delay={0.7} className="italic text-mint">Know the payoff.</RevealLine>
-        </h1>
-
-        <div className="mt-10 flex">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
+        <div className="mt-5 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-10">
+          <h1 className="font-display font-normal tracking-[-0.03em] leading-[0.95] text-[clamp(2.6rem,6.4vw,5.6rem)]">
+            <RevealLine delay={0.35}>Know the price.</RevealLine>
+            <RevealLine delay={0.5} className="italic text-mint">Know the payoff.</RevealLine>
+          </h1>
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: EASE, delay: 1.05 }}
-            className="flex flex-wrap items-center gap-3"
+            transition={{ duration: 0.8, ease: EASE, delay: 0.7 }}
+            className="text-white/65 max-w-sm lg:text-right lg:pb-3"
           >
-            <a
-              href={CALCULATOR}
-              className="group inline-flex items-center gap-2 rounded-full bg-white text-forest px-6 py-3.5 text-[15px] font-semibold shadow-[0_10px_40px_-10px_rgba(182,240,205,0.6)] hover:bg-mint transition-colors"
-            >
-              Open the cost calculator
-              <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
-            </a>
-            <a
-              href="#about"
-              className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-3.5 text-[15px] text-white hover:bg-white/10 transition-colors"
-            >
-              Learn more
-              <ArrowDown size={16} />
-            </a>
-          </motion.div>
+            Pick a school and a major to see what it costs and what graduates earn. Compare up to five.
+          </motion.p>
         </div>
-      </div>
 
-      <a
-        href={HERO_CREDIT.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="absolute bottom-4 right-4 sm:right-8 z-10 text-[11px] text-white/40 hover:text-white/70"
-      >
-        Photo: {HERO_CREDIT.name} / Unsplash
-      </a>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease: EASE, delay: 0.6 }}
+          className="mt-10 sm:mt-12"
+        >
+          <SalaryDataProvider>
+            <CalculatorLoader />
+          </SalaryDataProvider>
+        </motion.div>
+
+        <a href="#about" className="mt-12 inline-flex items-center gap-2 text-sm text-white/55 hover:text-white transition-colors">
+          What is Tuition Value?
+          <ArrowDown size={15} />
+        </a>
+      </div>
     </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Section marker: numbered label + hairline that separates sections   */
+/* now that the background runs continuously down the page.            */
+/* ------------------------------------------------------------------ */
+
+function SectionMarker({ n, label }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.8, ease: EASE }}
+      className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.22em]"
+    >
+      <span className="tabular text-mint">{n}</span>
+      <span className="text-white/60">{label}</span>
+      <motion.span
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 1.2, ease: EASE, delay: 0.1 }}
+        className="h-px flex-1 origin-left bg-gradient-to-r from-white/25 via-white/10 to-transparent"
+      />
+    </motion.div>
   );
 }
 
@@ -195,16 +181,17 @@ const ABOUT_POINTS = [
 
 function About() {
   return (
-    <section id="about" className="relative overflow-hidden bg-forest-gradient text-white grain border-b border-white/5">
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-8 py-24 sm:py-32 grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-20">
+    <section id="about" className="relative text-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+      <SectionMarker n="01" label="About Tuition Value" />
+      <div className="mt-10 sm:mt-14 grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-20">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-mint/80">About Tuition Value</p>
-          <h2 className="mt-4 font-display text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[1.02] tracking-[-0.02em]">
+          <h2 className="font-display text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[1.02] tracking-[-0.02em]">
             A free college cost and <em className="text-mint">salary calculator.</em>
           </h2>
         </motion.div>
@@ -239,6 +226,7 @@ function About() {
             ))}
           </dl>
         </motion.div>
+      </div>
       </div>
     </section>
   );
@@ -275,10 +263,10 @@ function Statement() {
   );
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-forest-gradient text-white grain">
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-24 sm:py-32">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-mint/80 mb-8">Why this exists</p>
-        <p className="font-display text-[clamp(2rem,5.2vw,4.6rem)] leading-[1.06] tracking-[-0.02em]">
+    <section ref={root} className="relative text-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+        <SectionMarker n="02" label="Why this exists" />
+        <p className="mt-10 sm:mt-14 font-display text-[clamp(2rem,5.2vw,4.6rem)] leading-[1.06] tracking-[-0.02em]">
           {STATEMENT.split(" ").map((w, i) => (
             <span key={i} data-word className="inline-block mr-[0.24em]">
               {w}
@@ -327,19 +315,11 @@ function CountUp({ value, className }) {
 function Spread() {
   const { spread } = stats;
   return (
-    <section className="relative overflow-hidden bg-forest-gradient text-white grain border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-24 sm:py-32">
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7, ease: EASE }}
-          className="text-xs font-semibold uppercase tracking-[0.22em] text-mint/80"
-        >
-          Same major. Different school.
-        </motion.p>
+    <section className="relative text-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+        <SectionMarker n="03" label="Same major. Different school." />
 
-        <div className="mt-8 grid md:grid-cols-[1fr_auto_1fr] items-end gap-6 md:gap-10">
+        <div className="mt-10 sm:mt-14 grid md:grid-cols-[1fr_auto_1fr] items-end gap-6 md:gap-10">
           <div>
             <CountUp value={spread.min} className="block font-display tabular text-[clamp(3rem,8vw,7rem)] leading-none tracking-[-0.03em] text-white/35" />
             <p className="mt-3 text-sm text-white/55">Lowest median, {spread.major}</p>
@@ -372,9 +352,11 @@ function Spread() {
 
 function FinalCta() {
   return (
-    <section className="relative overflow-hidden bg-forest-gradient text-white grain">
-      <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-1/2 h-[700px] w-[900px] rounded-full bg-moss-light/50 blur-[140px]" />
-      <div className="relative max-w-5xl mx-auto px-4 sm:px-8 py-28 sm:py-36 text-center">
+    <section className="relative text-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28">
+        <SectionMarker n="04" label="Before you decide" />
+      </div>
+      <div className="relative max-w-5xl mx-auto px-4 sm:px-8 pt-16 pb-28 sm:pt-20 sm:pb-36 text-center">
         <motion.h2
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -403,8 +385,8 @@ function FinalCta() {
           whileTap={{ scale: 0.98 }}
           className="mt-10 inline-flex items-center gap-2 rounded-full bg-white text-forest px-8 py-4 text-base font-semibold hover:bg-mint transition-colors"
         >
-          Open the cost calculator
-          <ArrowRight size={18} />
+          Back to the calculator
+          <ArrowUp size={18} />
         </motion.a>
         <p className="mt-10 text-sm text-white/55">
           Questions? Email{" "}
@@ -424,7 +406,7 @@ function FinalCta() {
 
 export default function Landing() {
   return (
-    <div className="bg-forest">
+    <div className="relative bg-page-gradient">
       <LandingNav />
       <main>
         <Hero />

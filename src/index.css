@@ -57,6 +57,18 @@ body {
     linear-gradient(180deg, var(--color-forest-2) 0%, var(--color-forest) 55%, #08231a 100%);
 }
 
+/* Home page: one gradient that runs the full height of the page, so the
+   sections flow into each other instead of each restarting its own. */
+.bg-page-gradient {
+  background-color: var(--color-forest);
+  background-image:
+    radial-gradient(1100px 760px at 85% -4%, rgba(29, 107, 78, 0.6), transparent 62%),
+    radial-gradient(900px 900px at -12% 30%, rgba(29, 107, 78, 0.3), transparent 60%),
+    radial-gradient(1000px 900px at 110% 62%, rgba(29, 107, 78, 0.26), transparent 60%),
+    radial-gradient(1100px 800px at 50% 104%, rgba(29, 107, 78, 0.45), transparent 62%),
+    linear-gradient(180deg, var(--color-forest-2) 0%, var(--color-forest) 45%, #08231a 100%);
+}
+
 /* Subtle film grain over dark sections. */
 .grain::after {
   content: "";

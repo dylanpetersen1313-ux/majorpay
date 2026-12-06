@@ -188,7 +188,7 @@ function ComparisonTable({ tabs, schoolsById }) {
   );
 }
 
-export default function Calculator() {
+export function CalculatorCard() {
   const { schools, schoolsById } = useSalaryData();
   const [tabs, setTabs] = useState([makeTab()]);
   const [activeId, setActiveId] = useState(tabs[0].id);
@@ -222,17 +222,6 @@ export default function Calculator() {
 
   return (
     <>
-    <section className="relative text-white">
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-24 sm:pt-16 sm:pb-28">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-mint/80">Cost calculator</p>
-        <h1 className="mt-3 font-display text-4xl sm:text-[3.4rem] leading-[1.02] tracking-[-0.02em]">
-          What a degree costs, <em className="text-mint">and what it pays.</em>
-        </h1>
-        <p className="mt-3 text-white/65 max-w-xl">Pick a school and a major. Compare up to five.</p>
-      </div>
-    </section>
-    <section className="relative px-4 sm:px-6 pb-24">
-      <div className="max-w-6xl mx-auto -mt-14 relative">
         <div className="rounded-3xl bg-paper shadow-[0_40px_100px_-40px_rgba(0,0,0,0.6)] p-3 sm:p-5">
 
           <div className="flex items-end gap-0.5 border-b border-line overflow-x-auto">
@@ -281,8 +270,27 @@ export default function Calculator() {
               <ComparisonTable tabs={complete} schoolsById={schoolsById} />
             </div>
           )}
-      </div>
-    </section>
+    </>
+  );
+}
+
+export default function Calculator() {
+  return (
+    <>
+      <section className="relative text-white">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-24 sm:pt-16 sm:pb-28">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-mint/80">Cost calculator</p>
+          <h1 className="mt-3 font-display text-4xl sm:text-[3.4rem] leading-[1.02] tracking-[-0.02em]">
+            What a degree costs, <em className="text-mint">and what it pays.</em>
+          </h1>
+          <p className="mt-3 text-white/65 max-w-xl">Pick a school and a major. Compare up to five.</p>
+        </div>
+      </section>
+      <section className="relative px-4 sm:px-6 pb-24">
+        <div className="max-w-6xl mx-auto -mt-14 relative">
+          <CalculatorCard />
+        </div>
+      </section>
     </>
   );
 }
