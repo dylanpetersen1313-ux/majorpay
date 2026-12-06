@@ -11,7 +11,9 @@ import { CONTACT_EMAIL, TIKTOK_HANDLE, TIKTOK_URL } from "../lib/contact";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const HERO_IMAGE = "https://images.unsplash.com/photo-1583373834259-46cc92173cb7?auto=format&fit=crop&w=2400&q=80";
+// Self-hosted so it loads reliably on every device. Phones get a tall crop
+// sized for portrait screens; larger screens get the wide 2400px version.
+const HERO_IMAGE = { desktop: "/hero/campus-desktop.jpg", mobile: "/hero/campus-mobile.jpg" };
 const HERO_CREDIT = { name: "Camilo Botia", href: "https://unsplash.com/photos/k4vFDPJoDZk" };
 const CALCULATOR = "/calculator/";
 
@@ -86,9 +88,13 @@ function Hero() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const scrub = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
+      const scrub = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
+      // The photo's zoom-on-scroll runs only on larger screens: iPhone Safari
+      // can drop a large, constantly transformed image and show nothing.
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
         gsap.to("[data-hero-image]", { yPercent: 14, scale: 1.12, ease: "none", scrollTrigger: scrub });
+      });
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.to("[data-hero-copy]", { yPercent: -18, opacity: 0, ease: "none", scrollTrigger: { ...scrub, end: "70% top" } });
         gsap.to("[data-hero-shade]", { opacity: 1, ease: "none", scrollTrigger: scrub });
       });
@@ -97,24 +103,28 @@ function Hero() {
   );
 
   return (
-    <section ref={root} className="relative h-[100svh] min-h-[640px] overflow-hidden bg-forest text-white grain">
+    <section ref={root} className="relative h-[100svh] min-h-[640px] overflow-hidden bg-forest text-white">
       <motion.div
         className="absolute inset-0"
         initial={{ scale: 1.14 }}
         animate={{ scale: 1 }}
         transition={{ duration: 2.2, ease: EASE }}
       >
-        <img
-          data-hero-image
-          src={HERO_IMAGE}
-          alt="A long modern campus building above a green lawn at sunset"
-          className="h-full w-full object-cover object-[50%_35%] will-change-transform"
-          fetchPriority="high"
-        />
+        <picture>
+          <source media="(max-width: 767px)" srcSet={HERO_IMAGE.mobile} />
+          <img
+            data-hero-image
+            src={HERO_IMAGE.desktop}
+            alt="A long modern campus building above a green lawn at sunset"
+            className="h-full w-full object-cover object-center md:object-[50%_35%]"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
       </motion.div>
 
       {/* Green wash: keeps text legible and ties the photo to the brand. */}
-      <div className="absolute inset-0 bg-forest/25 mix-blend-multiply" />
+      <div className="absolute inset-0 bg-forest/30" />
       <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/45 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-r from-forest/75 via-forest/15 to-transparent" />
       <div data-hero-shade className="absolute inset-0 bg-forest opacity-0" />
