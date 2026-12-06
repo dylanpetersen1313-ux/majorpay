@@ -12,20 +12,31 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
   const selected = options.find((o) => o.id === value);
 
   const visible = useMemo(() => {
-    if (!query.trim()) return requireQuery ? [] : options.slice(0, 50);
+    // The box starts out holding the current pick; until it's edited,
+    // treat it like an empty search.
+    if (!query.trim() || (selected && query === selected.label)) return requireQuery ? [] : options.slice(0, 50);
     const q = query.trim().toLowerCase();
     return options.filter((o) => o.label.toLowerCase().includes(q)).slice(0, 50);
-  }, [query, options]);
+  }, [query, options, selected, requireQuery]);
 
   return (
     <div className="relative">
       <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
       <input
         value={open ? query : selected?.label ?? ""}
-        onChange={(e) => setQuery(e.target.value)}
-        onFocus={() => {
+        onChange={(e) => {
+          // Reopen on any edit: after a pick the box stays focused but closed,
+          // and typing or deleting there used to be ignored.
+          setQuery(e.target.value);
           setOpen(true);
-          setQuery("");
+        }}
+        onFocus={(e) => {
+          // Keep the current pick in the box, selected, so Backspace clears it
+          // and typing replaces it.
+          const input = e.target;
+          setOpen(true);
+          setQuery(selected?.label ?? "");
+          requestAnimationFrame(() => input.select());
         }}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         placeholder={placeholder}
