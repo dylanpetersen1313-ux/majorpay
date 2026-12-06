@@ -162,7 +162,7 @@ function ComparisonTable({ tabs, schoolsById }) {
   const cell = (v) => formatMoney(v) ?? <span className="text-ink/30">n/a</span>;
 
   return (
-    <div className="border border-line bg-paper rounded-md overflow-x-auto">
+    <div className="border border-line bg-paper text-ink rounded-md overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-line text-left text-[13px] text-ink/60">
@@ -228,7 +228,7 @@ export function CalculatorCard() {
 
   return (
     <>
-        <div className="rounded-3xl bg-paper shadow-[0_40px_100px_-40px_rgba(0,0,0,0.6)] p-3 sm:p-5">
+        <div className="rounded-3xl bg-paper text-ink shadow-[0_40px_100px_-40px_rgba(0,0,0,0.6)] p-3 sm:p-5">
 
           <div className="flex items-end gap-0.5 border-b border-line overflow-x-auto">
             {tabs.map((tab) => (
