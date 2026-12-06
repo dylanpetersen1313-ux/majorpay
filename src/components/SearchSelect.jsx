@@ -28,7 +28,7 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         placeholder={placeholder}
         disabled={disabled}
-        className="w-full rounded-xl border border-line bg-paper py-2.5 pl-9 pr-8 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-moss/40 focus:border-moss transition-shadow disabled:opacity-40 disabled:cursor-not-allowed"
+        className="w-full rounded-xl border border-line bg-paper py-3 pl-10 pr-8 text-[15px] text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-moss/40 focus:border-moss transition-shadow disabled:opacity-40 disabled:cursor-not-allowed"
       />
       <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/30 pointer-events-none" />
       {open && visible.length > 0 && (

@@ -42,7 +42,7 @@ function TabLabel({ tab, schoolsById }) {
   return school.name.length > 24 ? school.name.slice(0, 22) + "…" : school.name;
 }
 
-const label = "block text-[13px] font-medium text-ink/70 mb-1";
+const label = "block text-sm font-medium text-ink/70 mb-1.5";
 
 function CalculatorForm({ tab, onChange, schools, schoolsById }) {
   const school = tab.schoolId != null ? schoolsById.get(tab.schoolId) : null;
@@ -62,7 +62,7 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
 
   return (
     <div className="border border-line bg-paper rounded-md">
-      <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+      <div className="p-6 sm:p-10 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
         <div>
           <label className={label}>College</label>
           <SearchSelect
@@ -94,7 +94,7 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
                 type="button"
                 disabled={isPrivate}
                 onClick={() => onChange({ ...tab, residency: tab.residency === opt.id ? null : opt.id })}
-                className={`flex-1 px-3 py-2 text-sm transition-colors disabled:opacity-40 ${i ? "border-l border-line" : ""} ${
+                className={`flex-1 px-3 py-3 text-[15px] transition-colors disabled:opacity-40 ${i ? "border-l border-line" : ""} ${
                   tab.residency === opt.id ? "bg-ink text-paper" : "text-ink/65 hover:bg-paper-dim"
                 }`}
               >
@@ -109,7 +109,7 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
           <select
             value={tab.incomeBracket ?? ""}
             onChange={(e) => onChange({ ...tab, incomeBracket: e.target.value || null })}
-            className="w-full rounded-md border border-line bg-paper py-2 px-3 text-sm text-ink focus:outline-none focus:border-moss"
+            className="w-full rounded-md border border-line bg-paper py-3 px-3.5 text-[15px] text-ink focus:outline-none focus:border-moss"
           >
             <option value="">Skip (use sticker or average price)</option>
             {INCOME_BRACKETS.map((b) => (
@@ -121,21 +121,21 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
         </div>
       </div>
 
-      <div className="border-t border-line px-5 sm:px-6 py-5 bg-paper-dim/40">
-        <div className="flex flex-wrap items-end gap-x-10 gap-y-5">
+      <div className="border-t border-line px-6 sm:px-10 py-8 sm:py-10 bg-paper-dim/40">
+        <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
           <div className="min-w-[12rem]">
-            <div className="font-display tabular text-4xl sm:text-5xl leading-none">
+            <div className="font-display tabular text-5xl sm:text-7xl leading-none">
               {result.salary == null ? <span className="text-ink/30">n/a</span> : formatMoney(result.salary)}
             </div>
-            <div className="text-[13px] text-ink/60 mt-2">Median salary, 4 years after graduation</div>
+            <div className="text-sm text-ink/60 mt-2.5">Median salary, 4 years after graduation</div>
           </div>
           <div>
-            <div className="font-display tabular text-2xl leading-none">{formatMoney(result.annualCost) ?? "n/a"}</div>
-            <div className="text-[13px] text-ink/60 mt-2">Per year</div>
+            <div className="font-display tabular text-3xl sm:text-4xl leading-none">{formatMoney(result.annualCost) ?? "n/a"}</div>
+            <div className="text-sm text-ink/60 mt-2.5">Annual tuition</div>
           </div>
           <div>
-            <div className="font-display tabular text-2xl leading-none">{formatMoney(result.fourYearCost) ?? "n/a"}</div>
-            <div className="text-[13px] text-ink/60 mt-2">Four years at that price</div>
+            <div className="font-display tabular text-3xl sm:text-4xl leading-none">{formatMoney(result.fourYearCost) ?? "n/a"}</div>
+            <div className="text-sm text-ink/60 mt-2.5">Total tuition</div>
           </div>
         </div>
 
@@ -163,8 +163,8 @@ function ComparisonTable({ tabs, schoolsById }) {
             <th className="px-4 py-2.5 font-medium">College</th>
             <th className="px-4 py-2.5 font-medium">Major</th>
             <th className="px-4 py-2.5 font-medium text-right">Salary, yr 4</th>
-            <th className="px-4 py-2.5 font-medium text-right">Per year</th>
-            <th className="px-4 py-2.5 font-medium text-right">4 years</th>
+            <th className="px-4 py-2.5 font-medium text-right">Annual tuition</th>
+            <th className="px-4 py-2.5 font-medium text-right">Total tuition</th>
             <th className="px-4 py-2.5 font-medium text-right">Salary minus yearly cost</th>
           </tr>
         </thead>
@@ -182,7 +182,7 @@ function ComparisonTable({ tabs, schoolsById }) {
         </tbody>
       </table>
       <p className="px-4 py-2 border-t border-line text-xs text-ink/45">
-        Last column: the year-4 salary minus a quarter of the 4-year cost. A rough payoff check, not a forecast. <a href="/methodology.html" className="underline">How it's calculated</a>.
+        Last column: the year-4 salary minus a quarter of total tuition (4 years). A rough payoff check, not a forecast. <a href="/methodology.html" className="underline">How it's calculated</a>.
       </p>
     </div>
   );
@@ -221,15 +221,21 @@ export default function Calculator() {
   }
 
   return (
-    <section className="px-5 sm:px-6 pt-10 pb-20">
-      <div className="max-w-3xl mx-auto">
-        <div>
-          <h1 className="font-display text-3xl sm:text-[2.35rem] leading-tight tracking-tight">What a degree costs, and what it pays</h1>
-          <p className="mt-2 text-ink/60 max-w-xl">
-            Pick a school and a major. Compare up to five.
-          </p>
+    <>
+    <section className="relative text-white">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-24 sm:pt-16 sm:pb-28">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-mint/80">Cost calculator</p>
+        <h1 className="mt-3 font-display text-4xl sm:text-[3.4rem] leading-[1.02] tracking-[-0.02em]">
+          What a degree costs, <em className="text-mint">and what it pays.</em>
+        </h1>
+        <p className="mt-3 text-white/65 max-w-xl">Pick a school and a major. Compare up to five.</p>
+      </div>
+    </section>
+    <section className="relative px-4 sm:px-6 pb-24">
+      <div className="max-w-6xl mx-auto -mt-14 relative">
+        <div className="rounded-3xl bg-paper shadow-[0_40px_100px_-40px_rgba(0,0,0,0.6)] p-3 sm:p-5">
 
-          <div className="mt-7 flex items-end gap-0.5 border-b border-line overflow-x-auto">
+          <div className="flex items-end gap-0.5 border-b border-line overflow-x-auto">
             {tabs.map((tab) => (
               <div
                 key={tab.id}
@@ -267,15 +273,16 @@ export default function Calculator() {
             <CalculatorForm tab={activeTab} onChange={updateTab} schools={schools} schoolsById={schoolsById} />
           </div>
 
+        </div>
+
           {complete.length >= 2 && (
-            <div className="mt-8">
-              <h2 className="text-sm font-semibold mb-2">Side by side</h2>
+            <div className="mt-10">
+              <h2 className="font-display text-2xl tracking-tight mb-3 text-white">Side by side</h2>
               <ComparisonTable tabs={complete} schoolsById={schoolsById} />
             </div>
           )}
-        </div>
-
       </div>
     </section>
+    </>
   );
 }
