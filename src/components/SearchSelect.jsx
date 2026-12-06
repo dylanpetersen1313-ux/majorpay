@@ -2,16 +2,18 @@ import { useMemo, useState } from "react";
 import { Search, ChevronDown } from "lucide-react";
 
 // A typeable dropdown: click to see all options, type to filter.
+// With requireQuery, nothing is listed until the user starts typing
+// (used for colleges, where a partial list of 1,900+ would mislead).
 // options: [{ id, label, sub? }]
-export default function SearchSelect({ options, value, onSelect, placeholder, disabled }) {
+export default function SearchSelect({ options, value, onSelect, placeholder, disabled, requireQuery = false }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
 
   const selected = options.find((o) => o.id === value);
 
   const visible = useMemo(() => {
-    if (!query) return options.slice(0, 50);
-    const q = query.toLowerCase();
+    if (!query.trim()) return requireQuery ? [] : options.slice(0, 50);
+    const q = query.trim().toLowerCase();
     return options.filter((o) => o.label.toLowerCase().includes(q)).slice(0, 50);
   }, [query, options]);
 
@@ -30,7 +32,7 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
         disabled={disabled}
         className="w-full rounded-xl border border-line bg-paper py-3 pl-10 pr-8 text-[15px] text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-moss/40 focus:border-moss transition-shadow disabled:opacity-40 disabled:cursor-not-allowed"
       />
-      <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/30 pointer-events-none" />
+      {!requireQuery && <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/30 pointer-events-none" />}
       {open && visible.length > 0 && (
         <ul className="absolute z-20 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border border-line bg-paper shadow-xl">
           {visible.map((o) => (

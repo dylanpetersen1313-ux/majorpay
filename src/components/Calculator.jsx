@@ -5,6 +5,11 @@ import { formatMoney } from "../lib/format";
 import { INCOME_BRACKETS, INCOME_BRACKET_LABELS, getAnnualCost, getFourYearCost, getRoi, outOfStatePremium } from "../lib/cost";
 import SearchSelect from "./SearchSelect";
 
+// Shown before anything is picked, so the empty card doesn't read as "no data".
+function Blank() {
+  return <span className="text-ink/20">$ –</span>;
+}
+
 let nextId = 1;
 function makeTab() {
   return { id: nextId++, schoolId: null, major: null, residency: null, incomeBracket: null };
@@ -70,6 +75,7 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
             value={tab.schoolId}
             onSelect={(id) => onChange({ ...tab, schoolId: id, major: null })}
             placeholder="Type a school name"
+            requireQuery
           />
         </div>
         <div>
@@ -125,16 +131,16 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
         <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
           <div className="min-w-[12rem]">
             <div className="font-display tabular text-5xl sm:text-7xl leading-none">
-              {result.salary == null ? <span className="text-ink/30">n/a</span> : formatMoney(result.salary)}
+              {!school || !tab.major ? <Blank /> : result.salary == null ? <span className="text-ink/30">n/a</span> : formatMoney(result.salary)}
             </div>
             <div className="text-sm text-ink/60 mt-2.5">Median salary, 4 years after graduation</div>
           </div>
           <div>
-            <div className="font-display tabular text-3xl sm:text-4xl leading-none">{formatMoney(result.annualCost) ?? "n/a"}</div>
+            <div className="font-display tabular text-3xl sm:text-4xl leading-none">{!school ? <Blank /> : formatMoney(result.annualCost) ?? "n/a"}</div>
             <div className="text-sm text-ink/60 mt-2.5">Annual tuition</div>
           </div>
           <div>
-            <div className="font-display tabular text-3xl sm:text-4xl leading-none">{formatMoney(result.fourYearCost) ?? "n/a"}</div>
+            <div className="font-display tabular text-3xl sm:text-4xl leading-none">{!school ? <Blank /> : formatMoney(result.fourYearCost) ?? "n/a"}</div>
             <div className="text-sm text-ink/60 mt-2.5">Total tuition</div>
           </div>
         </div>
