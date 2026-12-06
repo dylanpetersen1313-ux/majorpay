@@ -1,7 +1,7 @@
 import { Mail } from "lucide-react";
 import { CONTACT_EMAIL, TIKTOK_HANDLE, TIKTOK_URL } from "../lib/contact";
 
-export default function Footer({ generatedAt }) {
+export default function Footer({ generatedAt, showCredit = true }) {
   const date = generatedAt
     ? new Date(generatedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
     : null;
@@ -13,7 +13,7 @@ export default function Footer({ generatedAt }) {
           <a href="/" className="font-display text-lg text-white tracking-tight">
             Tuition <em className="text-mint">Value</em>
           </a>
-          <p className="mt-3 text-sm text-white/75">Created by Matthew Petersen, Dylan Petersen, and Antonio Carlucci.</p>
+          {showCredit && <p className="mt-3 text-sm text-white/75">Created by Matthew Petersen, Dylan Petersen, and Antonio Carlucci.</p>}
           <p className="mt-3 max-w-2xl">
             Data: U.S. Dept. of Education College Scorecard (earnings) and IPEDS (prices).{date && ` Data file built ${date}.`} Not affiliated with the
             Dept. of Education or any school listed. Informational only, not financial or career advice. Individual pay varies a lot.

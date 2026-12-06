@@ -415,7 +415,7 @@ export default function Landing() {
         <Spread />
         <FinalCta />
       </main>
-      <Footer generatedAt={stats.generatedAt} />
+      <Footer generatedAt={stats.generatedAt} showCredit={false} />
     </div>
   );
 }
