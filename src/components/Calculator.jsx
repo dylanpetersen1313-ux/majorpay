@@ -304,8 +304,8 @@ function ShareButton({ tabs, schoolsById }) {
   async function share() {
     const url = linkFor(tabs).toString();
     const text = shareText(tabs, schoolsById);
-    // Phones get the system share sheet; desktops copy the link.
-    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+    // Open the device share menu; copy the link only where there is none.
+    if (navigator.share) {
       try {
         await navigator.share({ title: "Tuition Value", text, url });
         return;

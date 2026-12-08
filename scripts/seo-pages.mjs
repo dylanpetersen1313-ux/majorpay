@@ -140,7 +140,7 @@ const stats = (items) =>
 const cta = (text, href = "/#calculator") => `<div class="cta"><p>${text}</p><a class="btn" href="${href}">Open the calculator</a></div>`;
 
 // Share button for the top of college and major pages. Phones get the
-// system share sheet; desktops copy the page's link. Script: SHARE_SCRIPT.
+// device share menu (copies the link where there is none). Script: SHARE_SCRIPT.
 const shareButton = () =>
   `<button type="button" class="share-btn" data-share><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span aria-live="polite">Share link</span></button>`;
 
@@ -165,7 +165,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-share]");
   if (!b) return;
   const url = document.querySelector('link[rel="canonical"]').href;
-  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+  if (navigator.share) {
     try { await navigator.share({ title: document.title, url }); return; }
     catch (err) { if (err.name === "AbortError") return; }
   }
