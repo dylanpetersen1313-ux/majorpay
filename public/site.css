@@ -685,3 +685,40 @@ td a:hover {
   border-color: var(--forest);
   color: #fff;
 }
+
+/* ---------- back to top ---------- */
+.to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--forest);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px -8px rgba(6, 26, 18, 0.45);
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.to-top:hover {
+  background: var(--green);
+  transform: translateY(-1px);
+}
+@media (max-width: 600px) {
+  .to-top {
+    right: 14px;
+    bottom: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top {
+    transition: none;
+  }
+}

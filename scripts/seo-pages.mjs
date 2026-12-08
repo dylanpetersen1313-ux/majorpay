@@ -120,6 +120,7 @@ ${band}
 ${body}
 </main>
 ${siteFooter(generatedAt)}
+${BACK_TO_TOP}
 </body>
 </html>
 `;
@@ -142,6 +143,22 @@ const cta = (text, href = "/#calculator") => `<div class="cta"><p>${text}</p><a 
 // system share sheet; desktops copy the page's link. Script: SHARE_SCRIPT.
 const shareButton = () =>
   `<button type="button" class="share-btn" data-share><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span aria-live="polite">Share link</span></button>`;
+
+// Floating "Back to top" button: appears after scrolling down a screen.
+const BACK_TO_TOP = `<button type="button" class="to-top" aria-label="Back to top" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>Top</span></button>
+<script>
+(() => {
+  const b = document.currentScript.previousElementSibling;
+  const update = () => { b.hidden = scrollY < innerHeight; };
+  addEventListener("scroll", update, { passive: true });
+  update();
+  b.addEventListener("click", () => {
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+    document.querySelector(".logo").focus({ preventScroll: true });
+  });
+})();
+</script>`;
 
 const SHARE_SCRIPT = `<script>
 document.addEventListener("click", async (e) => {
