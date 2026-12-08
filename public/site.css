@@ -626,3 +626,63 @@ td a:hover {
     display: inline;
   }
 }
+
+/* ---------- share button (college and major pages) ---------- */
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 20px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.share-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.share-btn.done {
+  color: var(--mint);
+  border-color: rgba(182, 240, 205, 0.5);
+}
+
+/* ---------- sort buttons above tables ---------- */
+.sort {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 13.5px;
+}
+.sort span {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.sort button {
+  font: inherit;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.sort button:hover {
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+.sort button[aria-pressed="true"] {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fff;
+}

@@ -107,6 +107,7 @@ ${image ? `<meta property="og:image" content="${esc(image.src)}">\n<meta name="t
 ${FONT_LINKS}
 ${ld}
 ${ANALYTICS}
+${band.includes("data-share") ? SHARE_SCRIPT : ""}
 </head>
 <body>
 <div class="band">
@@ -135,7 +136,61 @@ const stats = (items) =>
     .map(([value, label, good]) => `<div class="stat"><dt>${esc(label)}</dt><dd${good ? ' class="good"' : ""}>${value}</dd></div>`)
     .join("")}</dl>`;
 
-const cta = (text) => `<div class="cta"><p>${text}</p><a class="btn" href="/#calculator">Open the calculator</a></div>`;
+const cta = (text, href = "/#calculator") => `<div class="cta"><p>${text}</p><a class="btn" href="${href}">Open the calculator</a></div>`;
+
+// Share button for the top of college and major pages. Phones get the
+// system share sheet; desktops copy the page's link. Script: SHARE_SCRIPT.
+const shareButton = () =>
+  `<button type="button" class="share-btn" data-share><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span aria-live="polite">Share</span></button>`;
+
+const SHARE_SCRIPT = `<script>
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-share]");
+  if (!b) return;
+  const url = document.querySelector('link[rel="canonical"]').href;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({ title: document.title, url }); return; }
+    catch (err) { if (err.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url); }
+  catch { prompt("Copy this link:", url); return; }
+  const label = b.querySelector("span");
+  label.textContent = "Link copied";
+  b.classList.add("done");
+  setTimeout(() => { label.textContent = "Share"; b.classList.remove("done"); }, 2000);
+});
+</script>`;
+
+
+// Sort buttons for a table whose <tbody data-sortable> rows carry
+// data-name and data-pay. Choice is kept in the URL as ?sort=pay|name.
+function sortControl(defaultKey) {
+  const btn = (key, label) =>
+    `<button type="button" data-sort="${key}" aria-pressed="${key === defaultKey}">${label}</button>`;
+  return `<div class="sort" role="group" aria-label="Sort by"><span>Sort by</span>${btn("pay", "Highest earnings")}${btn("name", "A–Z")}</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const body = document.querySelector("[data-sortable]");
+  const buttons = [...document.querySelectorAll("[data-sort]")];
+  const rows = [...body.rows];
+  function sortBy(key) {
+    const sorted = [...rows].sort((a, b) =>
+      key === "pay"
+        ? (Number(b.dataset.pay) || -1) - (Number(a.dataset.pay) || -1) || a.dataset.name.localeCompare(b.dataset.name)
+        : a.dataset.name.localeCompare(b.dataset.name)
+    );
+    body.append(...sorted);
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === key)));
+    const url = new URL(location.href);
+    if (key === "${defaultKey}") url.searchParams.delete("sort"); else url.searchParams.set("sort", key);
+    history.replaceState(null, "", url);
+  }
+  buttons.forEach((b) => b.addEventListener("click", () => sortBy(b.dataset.sort)));
+  const start = new URLSearchParams(location.search).get("sort");
+  if (start === "pay" || start === "name") sortBy(start);
+});
+</script>`;
+}
 
 // Credited photo for the top of a college page (free license, via Wikimedia Commons).
 function photo(s, img) {
@@ -310,6 +365,7 @@ export function renderSite(data, images = {}) {
 <p class="crumbs"><a href="/colleges/">Colleges</a> › <a href="/colleges/#${s.state.toLowerCase()}">${esc(stateName(s.state))}</a></p>
 <h1>${esc(s.name)}</h1>
 <p class="meta">${esc(where)} · ${esc(s.control)}${s.size ? ` · ${num(s.size)} undergraduates` : ""}</p>
+${shareButton()}
 </div>
 ${img ? photo(s, img) : ""}
 </div>`;
@@ -344,7 +400,7 @@ ${
     : ""
 }
 
-${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with up to four other schools.`)}
+${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with up to four other schools.`, `/?t=${encodeURIComponent(s.id)}#calculator`)}
 
 ${
   nearby.length
@@ -390,7 +446,7 @@ ${
     const tableRows = rows
       .map(({ s, pay }, i) => {
         const annual = typicalAnnualCost(s.tuition);
-        return `<tr><td class="rank">${i + 1}</td><td><a href="${schoolPath(s)}">${esc(s.name)}</a></td><td class="st muted">${esc(
+        return `<tr data-name="${esc(s.name)}" data-pay="${pay}"><td class="rank">${i + 1}</td><td><a href="${schoolPath(s)}">${esc(s.name)}</a></td><td class="st muted">${esc(
           s.state
         )}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(2, Math.round((pay / hi.pay) * 120))}px"></span></td><td class="n">${money(
           pay
@@ -404,7 +460,8 @@ ${
 
     const band = `<p class="crumbs"><a href="/majors/">Majors</a></p>
 <h1>${esc(m.major)}: salary by college</h1>
-<p class="lede">Median earnings four years after a bachelor's degree, at ${rows.length} colleges.</p>`;
+<p class="lede">Median earnings four years after a bachelor's degree, at ${rows.length} colleges.</p>
+${shareButton()}`;
 
     const body = `
 ${stats([
@@ -421,9 +478,10 @@ highest-paying college, <a href="${schoolPath(hi.s)}">${esc(hi.s.name)}</a> (${m
 
 <h2>Every college, ranked by salary</h2>
 <p class="note">Yearly cost is the average net price after grants and scholarships. Pick your income in the calculator for a closer estimate.</p>
+${sortControl("pay")}
 <div class="table"><table>
-<thead><tr><th></th><th>College</th><th class="st">State</th><th class="barcell"></th><th class="n">Salary, year 4</th><th class="n">Yearly cost</th></tr></thead>
-<tbody>${tableRows}</tbody>
+<thead><tr><th><span class="sr-only">Salary rank</span></th><th>College</th><th class="st">State</th><th class="barcell"></th><th class="n">Salary, year 4</th><th class="n">Yearly cost</th></tr></thead>
+<tbody data-sortable>${tableRows}</tbody>
 </table></div>
 
 ${cta(`<strong>Compare ${esc(m.major)} at the schools you're considering.</strong> See the price for your family's income, side by side.`)}
@@ -481,12 +539,13 @@ ${states
 <p class="lede">${majorList.length} majors offered at five or more colleges. Each page ranks every college by what its graduates earn four years out.</p>`,
       body: `
 ${searchBox({ label: "Search majors", placeholder: "Search majors, like nursing or computer", noun: "major" })}
+${sortControl("name")}
 <div class="table" data-group><table>
 <thead><tr><th>Major</th><th class="n st">Colleges</th><th class="n">Middle salary, year 4</th></tr></thead>
-<tbody>${majorsAlpha
+<tbody data-sortable>${majorsAlpha
         .map((m) => {
           const pays = schoolsByMajor.get(m.major).map((r) => r.pay);
-          return `<tr data-q="${esc(m.major)}"><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n st">${num(pays.length)}</td><td class="n">${money(median(pays))}</td></tr>`;
+          return `<tr data-q="${esc(m.major)}" data-name="${esc(m.major)}" data-pay="${median(pays) ?? ""}"><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n st">${num(pays.length)}</td><td class="n">${money(median(pays))}</td></tr>`;
         })
         .join("")}</tbody>
 </table></div>

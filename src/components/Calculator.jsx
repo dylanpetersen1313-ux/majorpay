@@ -1,5 +1,5 @@
-import { useId, useMemo, useState } from "react";
-import { Plus, X, ChevronDown } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { Plus, X, ChevronDown, Share2, Check } from "lucide-react";
 import { useSalaryData } from "../lib/SalaryDataContext";
 import { formatMoney } from "../lib/format";
 import { INCOME_BRACKETS, INCOME_BRACKET_LABELS, getAnnualCost, getFourYearCost, getRoi, outOfStatePremium } from "../lib/cost";
@@ -244,6 +244,98 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Share links: every pick lives in the page address as ?t=... (one per */
+/* comparison: schoolId~major~residency~income), so any link reopens   */
+/* the same calculation.                                               */
+/* ------------------------------------------------------------------ */
+
+const SEP = "~";
+
+function tabsFromUrl(schoolsById) {
+  if (typeof window === "undefined") return null;
+  const tabs = new URLSearchParams(window.location.search)
+    .getAll("t")
+    .slice(0, 5)
+    .map((value) => {
+      const [schoolId, major, residency, income] = value.split(SEP);
+      const school = schoolsById.get(schoolId);
+      if (!school) return null;
+      const tab = makeTab();
+      tab.schoolId = school.id;
+      if (major && school.programs.some((p) => p.major === major)) tab.major = major;
+      if (residency === "in" || residency === "out") tab.residency = residency;
+      if (INCOME_BRACKETS.includes(income)) tab.incomeBracket = income;
+      return tab;
+    })
+    .filter(Boolean);
+  return tabs.length ? tabs : null;
+}
+
+function linkFor(tabs) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("t");
+  for (const t of tabs) {
+    if (t.schoolId == null) continue;
+    const value = [t.schoolId, t.major ?? "", t.residency ?? "", t.incomeBracket ?? ""].join(SEP).replace(/~+$/, "");
+    url.searchParams.append("t", value);
+  }
+  // On the home page, land on the calculator rather than the top.
+  if (url.searchParams.has("t") && document.getElementById("calculator")) url.hash = "calculator";
+  // "~" is safe in links; keep it readable instead of %7E.
+  return new URL(url.toString().replace(/%7E/gi, "~"));
+}
+
+function shareText(tabs, schoolsById) {
+  const done = tabs.filter((t) => t.schoolId != null && t.major);
+  if (done.length === 1) {
+    const t = done[0];
+    const { school, salary } = computeTabResult(t, schoolsById);
+    return `${t.major} at ${school.name}${salary != null ? `: ${formatMoney(salary)} median salary four years out` : ""}. See what it costs on Tuition Value.`;
+  }
+  if (done.length > 1) return `Comparing ${done.length} college and major picks on Tuition Value: cost vs. salary.`;
+  return "What college costs, and what it pays, on Tuition Value.";
+}
+
+function ShareButton({ tabs, schoolsById }) {
+  const [copied, setCopied] = useState(false);
+  const any = tabs.some((t) => t.schoolId != null);
+  if (!any) return null;
+
+  async function share() {
+    const url = linkFor(tabs).toString();
+    const text = shareText(tabs, schoolsById);
+    // Phones get the system share sheet; desktops copy the link.
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: "Tuition Value", text, url });
+        return;
+      } catch (e) {
+        if (e?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.prompt("Copy this link:", url);
+      return;
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={share}
+      className="flex shrink-0 items-center gap-1.5 self-center rounded-md px-2.5 py-1.5 text-sm font-medium text-ink-2 hover:text-ink hover:bg-canvas transition-colors"
+    >
+      {copied ? <Check size={15} aria-hidden="true" className="text-green" /> : <Share2 size={15} aria-hidden="true" />}
+      <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Side-by-side table once two or more picks are complete              */
 /* ------------------------------------------------------------------ */
 
@@ -301,8 +393,21 @@ const cardClass =
 
 export function CalculatorCard() {
   const { schools, schoolsById } = useSalaryData();
-  const [tabs, setTabs] = useState([makeTab()]);
+  const [tabs, setTabs] = useState(() => tabsFromUrl(schoolsById) ?? [makeTab()]);
   const [activeId, setActiveId] = useState(tabs[0].id);
+
+  // Keep the address bar in step with the picks, so copying it shares them.
+  useEffect(() => {
+    const url = linkFor(tabs);
+    if (url.toString() !== window.location.href) window.history.replaceState(null, "", url);
+  }, [tabs]);
+
+  // Opened from a shared link: bring the calculator into view once it exists.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("t")) {
+      document.getElementById("calculator")?.scrollIntoView({ block: "start" });
+    }
+  }, []);
 
   const activeTab = tabs.find((t) => t.id === activeId) ?? tabs[0];
   const complete = tabs.filter((t) => t.schoolId != null && t.major);
@@ -334,7 +439,8 @@ export function CalculatorCard() {
   return (
     <>
       <div className={cardClass}>
-        <div className="flex items-stretch gap-1 border-b border-line px-3 sm:px-6 overflow-x-auto" role="tablist" aria-label="Comparisons">
+        <div className="flex items-stretch gap-2 border-b border-line pl-3 pr-2 sm:pl-6 sm:pr-4">
+        <div className="flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto" role="tablist" aria-label="Comparisons">
           {tabs.map((tab) => {
             const on = activeId === tab.id;
             return (
@@ -369,6 +475,8 @@ export function CalculatorCard() {
               <span className="hidden sm:inline">Compare another</span>
             </button>
           )}
+        </div>
+          <ShareButton tabs={tabs} schoolsById={schoolsById} />
         </div>
 
         <CalculatorForm tab={activeTab} onChange={updateTab} schools={schools} schoolsById={schoolsById} />
