@@ -153,6 +153,47 @@ function photo(s, img) {
 
 // ---------- the site ----------
 
+// Search box for the list pages. Filters items marked [data-q] as you type:
+// every word typed must appear in the item's name (or city/state). Sections
+// ([data-group]) with no matches hide; ?q= in the URL pre-fills the box.
+function searchBox({ label, placeholder, noun }) {
+  return `<div class="search" role="search">
+<label class="sr-only" for="list-search">${esc(label)}</label>
+<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="list-search" type="search" placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false">
+</div>
+<p class="search-status" id="search-status" aria-live="polite"></p>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const input = document.getElementById("list-search");
+  const status = document.getElementById("search-status");
+  const items = [...document.querySelectorAll("[data-q]")];
+  const groups = [...document.querySelectorAll("[data-group]")];
+  const hideWhileSearching = [...document.querySelectorAll("[data-hide-on-search]")];
+  const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const keys = items.map((el) => norm(el.dataset.q));
+  function run() {
+    const words = norm(input.value).split(" ").filter(Boolean);
+    let shown = 0;
+    items.forEach((el, i) => {
+      const hit = words.every((w) => keys[i].includes(w));
+      el.hidden = !hit;
+      if (hit) shown++;
+    });
+    groups.forEach((g) => { g.hidden = !g.querySelector("[data-q]:not([hidden])"); });
+    hideWhileSearching.forEach((el) => { el.hidden = words.length > 0; });
+    status.textContent = !words.length ? "" : shown ? shown.toLocaleString("en-US") + " ${noun}" + (shown === 1 ? "" : "s") + " found" : "No ${noun}s match \\u201c" + input.value.trim() + "\\u201d.";
+    const url = new URL(location.href);
+    if (words.length) url.searchParams.set("q", input.value.trim()); else url.searchParams.delete("q");
+    history.replaceState(null, "", url);
+  }
+  input.addEventListener("input", run);
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) { input.value = q; run(); }
+});
+</script>`;
+}
+
 export function renderSite(data, images = {}) {
   const { schools, generatedAt } = data;
   const pages = new Map();
@@ -412,13 +453,14 @@ ${cta(`<strong>Compare ${esc(m.major)} at the schools you're considering.</stron
 <h1>Colleges</h1>
 <p class="lede">Every college with federal salary data, by state. Each page shows the price and the median salary for every major.</p>`,
       body: `
-<nav class="jump" aria-label="Jump to a state">${states.map((st) => `<a href="#${st.toLowerCase()}">${esc(st)}</a>`).join("")}</nav>
+${searchBox({ label: "Search colleges", placeholder: "Search by college, city or state", noun: "college" })}
+<nav class="jump" aria-label="Jump to a state" data-hide-on-search>${states.map((st) => `<a href="#${st.toLowerCase()}">${esc(st)}</a>`).join("")}</nav>
 ${states
   .map(
-    (st) => `<section class="state"><h2 id="${st.toLowerCase()}">${esc(stateName(st))}<span class="count">${byState.get(st).length}</span></h2>
+    (st) => `<section class="state" data-group><h2 id="${st.toLowerCase()}">${esc(stateName(st))}<span class="count" data-hide-on-search>${byState.get(st).length}</span></h2>
 <ul class="links">${byState
       .get(st)
-      .map((s) => `<li><a href="${schoolPath(s)}">${esc(s.name)}</a> <span class="muted">${esc(s.city)}</span></li>`)
+      .map((s) => `<li data-q="${esc(`${s.name} ${s.city} ${stateName(st)} ${st}`)}"><a href="${schoolPath(s)}">${esc(s.name)}</a> <span class="muted">${esc(s.city)}</span></li>`)
       .join("")}</ul></section>`
   )
   .join("\n")}
@@ -438,12 +480,13 @@ ${states
 <h1>Majors</h1>
 <p class="lede">${majorList.length} majors offered at five or more colleges. Each page ranks every college by what its graduates earn four years out.</p>`,
       body: `
-<div class="table"><table>
-<thead><tr><th>Major</th><th class="n">Colleges</th><th class="n">Middle salary, year 4</th></tr></thead>
+${searchBox({ label: "Search majors", placeholder: "Search majors, like nursing or computer", noun: "major" })}
+<div class="table" data-group><table>
+<thead><tr><th>Major</th><th class="n st">Colleges</th><th class="n">Middle salary, year 4</th></tr></thead>
 <tbody>${majorsAlpha
         .map((m) => {
           const pays = schoolsByMajor.get(m.major).map((r) => r.pay);
-          return `<tr><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n">${num(pays.length)}</td><td class="n">${money(median(pays))}</td></tr>`;
+          return `<tr data-q="${esc(m.major)}"><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n st">${num(pays.length)}</td><td class="n">${money(median(pays))}</td></tr>`;
         })
         .join("")}</tbody>
 </table></div>
