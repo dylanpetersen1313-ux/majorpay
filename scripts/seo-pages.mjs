@@ -51,7 +51,10 @@ const yearLabel = (y) => (y && /^\d\d-\d\d$/.test(y) ? `20${y.slice(0, 2)}–${y
 
 // ---------- shared page shell (also used for methodology, terms, privacy) ----------
 
-export const FONT_LINKS = `<link rel="stylesheet" href="/site.css">`;
+export const FONT_LINKS = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">`;
 
 export const ANALYTICS = `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>`;
@@ -59,7 +62,7 @@ export const ANALYTICS = `<script>window.va=window.va||function(){(window.vaq=wi
 export function siteNav() {
   return `<header class="wrap top">
 <a class="logo" href="/" aria-label="Tuition Value home"><b>Tuition</b><span>Value</span></a>
-<nav class="nav" aria-label="Main"><a href="/colleges/">Colleges</a><a class="wide" href="/majors/">Majors</a><a class="wide" href="/methodology.html">Methodology</a><a class="nav-cta" href="/#calculator">Open calculator</a></nav>
+<nav class="nav" aria-label="Main"><a href="/colleges/">Colleges</a><a class="wide" href="/majors/">Majors</a><a class="wide" href="/methodology.html">Methodology</a><a class="nav-cta" href="/#calculator"><span class="long">Open calculator</span><span class="short">Calculator</span></a></nav>
 </header>`;
 }
 

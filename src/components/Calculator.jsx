@@ -191,7 +191,7 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
         <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
           <div>
             <p className="text-[13px] font-medium text-ink-2">Median salary, 4 years after graduation</p>
-            <p className="mt-2 text-[44px] sm:text-[56px] font-semibold leading-none tracking-[-0.01em] text-ink">
+            <p className="mt-2 text-[44px] sm:text-[56px] font-semibold leading-none tracking-[-0.035em] text-ink">
               {!ready ? <Blank /> : result.salary == null ? <span className="text-ink/30">n/a</span> : formatMoney(result.salary)}
             </p>
             <p className="mt-3 text-sm text-muted">
@@ -376,7 +376,7 @@ export function CalculatorCard() {
 
       {complete.length >= 2 && (
         <section className="mt-12" aria-labelledby="side-by-side">
-          <h2 id="side-by-side" className="text-xl font-semibold tracking-[-0.01em] text-ink mb-4">
+          <h2 id="side-by-side" className="text-xl font-semibold tracking-[-0.02em] text-ink mb-4">
             Side by side
           </h2>
           <ComparisonTable tabs={complete} schoolsById={schoolsById} />
