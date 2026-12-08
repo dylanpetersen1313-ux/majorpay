@@ -28,7 +28,7 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-const sectionTitle = "text-[28px] sm:text-[36px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink";
+const sectionTitle = "text-[28px] sm:text-[36px] font-semibold leading-[1.1] tracking-[-0.01em] text-ink";
 const eyebrow = "text-sm font-medium text-green";
 const textLink = "font-medium text-green underline underline-offset-4 decoration-green/30 hover:decoration-green transition-colors";
 
@@ -47,7 +47,7 @@ function Hero() {
       <section className="on-dark relative bg-forest-gradient text-white">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-32 sm:pb-40">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
-            <h1 className="text-[40px] sm:text-[60px] font-semibold leading-[1.03] tracking-[-0.045em] max-w-3xl">
+            <h1 className="text-[40px] sm:text-[60px] font-semibold leading-[1.03] tracking-[-0.01em] max-w-3xl">
               Know the price.
               <br />
               <span className="text-mint">Know the payoff.</span>
@@ -260,7 +260,7 @@ function Spread() {
               {figures.map(([name, value]) => (
                 <div key={name} className="py-5 px-3 sm:px-5 first:pl-0">
                   <dt className="text-xs sm:text-[13px] text-muted">{name}</dt>
-                  <dd className="mt-1.5 text-[19px] sm:text-[28px] font-semibold tracking-[-0.03em] text-ink">{formatMoney(value)}</dd>
+                  <dd className="mt-1.5 text-[19px] sm:text-[28px] font-semibold tracking-[-0.01em] text-ink">{formatMoney(value)}</dd>
                 </div>
               ))}
             </dl>
@@ -338,7 +338,7 @@ function FinalCta() {
     <section className="on-dark relative bg-forest-gradient text-white">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-28 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <Reveal>
-          <h2 className="text-[32px] sm:text-[44px] font-semibold leading-[1.06] tracking-[-0.04em] max-w-xl">Run the numbers before you sign anything.</h2>
+          <h2 className="text-[32px] sm:text-[44px] font-semibold leading-[1.06] tracking-[-0.01em] max-w-xl">Run the numbers before you sign anything.</h2>
           <p className="mt-5 text-white/70 max-w-lg leading-relaxed">
             The typical college in our data has an average net price of {formatMoney(stats.medianNetPrice)} a year. See what yours costs, and what it
             pays.

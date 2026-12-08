@@ -17,7 +17,7 @@ function Body() {
         <section className="on-dark relative bg-forest-gradient text-white">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-28 pb-28 sm:pt-32 sm:pb-32">
             <p className="text-sm font-medium text-mint">Cost calculator</p>
-            <h1 className="mt-3 text-[34px] sm:text-[44px] font-semibold leading-[1.08] tracking-[-0.035em] max-w-2xl">
+            <h1 className="mt-3 text-[34px] sm:text-[44px] font-semibold leading-[1.08] tracking-[-0.01em] max-w-2xl">
               What a degree costs, and what it pays.
             </h1>
             <p className="mt-4 text-white/70 max-w-xl">

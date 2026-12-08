@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export function Logo({ className = "" }) {
   return (
-    <a href="/" className={`text-[17px] tracking-[-0.02em] text-white ${className}`} aria-label="Tuition Value home">
+    <a href="/" className={`text-[17px] tracking-[-0.01em] text-white ${className}`} aria-label="Tuition Value home">
       <span className="font-semibold">Tuition</span>
       <span className="font-normal text-mint">Value</span>
     </a>
