@@ -1,0 +1,31 @@
+# Tuition Value: https://tuitionvalue.com
+# Every page is open to search engines and AI tools.
+
+# OpenAI (ChatGPT)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+Allow: /
+
+# Anthropic (Claude)
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+
+# Google (Gemini) and Apple (Apple Intelligence)
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+
+# Everyone else, including regular search engines
+User-agent: *
+Allow: /
+
+Sitemap: https://tuitionvalue.com/sitemap.xml
