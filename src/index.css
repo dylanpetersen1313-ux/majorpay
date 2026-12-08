@@ -1,23 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/*
+  Tuition Value design tokens.
+  Dark forest green is the brand; it carries the top of every page and the
+  closing band. Content sits on a warm off-white canvas with charcoal text.
+  Keep these in sync with public/site.css (static pages).
+*/
 @theme {
-  --font-display: "Fraunces", serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Brand: deep forest green and white. */
+  /* Brand greens */
   --color-forest: #0b2b20;
   --color-forest-2: #0f3527;
   --color-forest-3: #164634;
-  --color-mint: #b6f0cd;
-  --color-mint-dim: #7fcfa3;
-
-  --color-ink: #0a1f17;
-  --color-paper: #ffffff;
-  --color-paper-dim: #f1f6f3;
-  --color-line: #dbe5df;
   --color-moss: #14533c;
   --color-moss-light: #1d6b4e;
+  --color-green: #1b7a4f; /* accent and salary data */
+  --color-mint: #b6f0cd; /* accent on dark backgrounds only */
+  --color-mint-dim: #7fcfa3;
+
+  /* Neutrals */
+  --color-paper: #ffffff;
+  --color-canvas: #f7f5f0; /* warm off-white page background */
+  --color-canvas-2: #efebe3;
+  --color-paper-dim: #f4f2ec;
+  --color-line: #e4e0d7; /* hairlines */
+  --color-line-strong: #cfcabe; /* input borders */
+  --color-ink: #17201b; /* charcoal text */
+  --color-ink-2: #3f4a44;
+  --color-muted: #69736d;
+
+  /* Data */
+  --color-cost: #c98a2e; /* yearly cost marks */
   --color-gold: #b8862c;
   --color-clay: #a8471f;
 }
@@ -28,10 +44,14 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-paper);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .font-display {
@@ -43,41 +63,38 @@ body {
   color: var(--color-forest);
 }
 
+/* Aligned figures in columns; big standalone numbers keep proportional digits. */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Page background used off the home page: the same glowing forest green
-   as the home page's dark sections. Keep in sync with public/*.html. */
+/* Consistent keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-mint);
+}
+
+/* The brand gradient. Used for the top band and closing band, not everywhere. */
 .bg-forest-gradient {
   background-color: var(--color-forest);
   background-image:
-    radial-gradient(900px 620px at 88% -8%, rgba(29, 107, 78, 0.6), transparent 62%),
-    radial-gradient(760px 560px at -10% 55%, rgba(29, 107, 78, 0.28), transparent 60%),
-    linear-gradient(180deg, var(--color-forest-2) 0%, var(--color-forest) 55%, #08231a 100%);
+    radial-gradient(1000px 560px at 85% -10%, rgba(29, 107, 78, 0.55), transparent 62%),
+    radial-gradient(700px 480px at -5% 70%, rgba(29, 107, 78, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--color-forest-2) 0%, var(--color-forest) 60%, #09251b 100%);
 }
 
-/* Home page: one gradient that runs the full height of the page, so the
-   sections flow into each other instead of each restarting its own. */
-.bg-page-gradient {
-  background-color: var(--color-forest);
-  background-image:
-    radial-gradient(1100px 760px at 85% -4%, rgba(29, 107, 78, 0.6), transparent 62%),
-    radial-gradient(900px 900px at -12% 30%, rgba(29, 107, 78, 0.3), transparent 60%),
-    radial-gradient(1000px 900px at 110% 62%, rgba(29, 107, 78, 0.26), transparent 60%),
-    radial-gradient(1100px 800px at 50% 104%, rgba(29, 107, 78, 0.45), transparent 62%),
-    linear-gradient(180deg, var(--color-forest-2) 0%, var(--color-forest) 45%, #08231a 100%);
+/* Loading placeholder shimmer. */
+@keyframes tv-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
-
-/* Subtle film grain over dark sections. */
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+.skeleton {
+  background: var(--color-canvas-2);
+  border-radius: 6px;
+  animation: tv-pulse 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

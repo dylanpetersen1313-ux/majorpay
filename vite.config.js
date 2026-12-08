@@ -41,7 +41,23 @@ function landingStats() {
       majorCount: d.majorCount,
       programCount,
       medianNetPrice: Math.round(median(netPrices)),
-      spread: { major: spreadMajor, schools: cs.length, min: Math.min(...cs), max: Math.max(...cs) },
+      spread: {
+        major: spreadMajor,
+        schools: cs.length,
+        min: Math.min(...cs),
+        max: Math.max(...cs),
+        median: Math.round(median(cs)),
+        // Histogram of every school's median salary for the major, $10k bins.
+        bins: (() => {
+          const size = 10000
+          const lo = Math.floor(Math.min(...cs) / size) * size
+          const hi = Math.ceil((Math.max(...cs) + 1) / size) * size
+          const out = []
+          for (let x = lo; x < hi; x += size) out.push({ from: x, to: x + size, count: 0 })
+          for (const v of cs) out[Math.floor((v - lo) / size)].count++
+          return out
+        })(),
+      },
     }
   }
 
@@ -61,7 +77,9 @@ function landingStats() {
 // index them. The dev server renders the same pages on request.
 function seoPages() {
   const dataFile = resolve(root, 'public/salaries.json')
-  const load = () => renderSite(JSON.parse(readFileSync(dataFile, 'utf8')))
+  const imagesFile = resolve(root, 'data/college-images.json')
+  const load = () =>
+    renderSite(JSON.parse(readFileSync(dataFile, 'utf8')), JSON.parse(readFileSync(imagesFile, 'utf8')))
   let outDir = 'dist'
   return {
     name: 'seo-pages',

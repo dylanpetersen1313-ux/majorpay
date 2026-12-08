@@ -1,13 +1,17 @@
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Search, ChevronDown } from "lucide-react";
 
 // A typeable dropdown: click to see all options, type to filter.
 // With requireQuery, nothing is listed until the user starts typing
 // (used for colleges, where a partial list of 1,900+ would mislead).
+// Keyboard: arrows move, Enter picks, Escape closes.
 // options: [{ id, label, sub? }]
-export default function SearchSelect({ options, value, onSelect, placeholder, disabled, requireQuery = false }) {
+export default function SearchSelect({ options, value, onSelect, placeholder, disabled, requireQuery = false, id }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const listRef = useRef(null);
+  const listId = useId();
 
   const selected = options.find((o) => o.id === value);
 
@@ -16,18 +20,68 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
     // treat it like an empty search.
     if (!query.trim() || (selected && query === selected.label)) return requireQuery ? [] : options.slice(0, 50);
     const q = query.trim().toLowerCase();
-    return options.filter((o) => o.label.toLowerCase().includes(q)).slice(0, 50);
+    // Best matches first: exact name, then names that start with the text,
+    // then a word that starts with it, then anywhere. Ties keep list order.
+    const rank = (label) => {
+      const l = label.toLowerCase();
+      if (l === q) return 0;
+      if (l.startsWith(q)) return 1;
+      if (new RegExp(`[^a-z0-9]${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(l)) return 2;
+      return 3;
+    };
+    return options
+      .filter((o) => o.label.toLowerCase().includes(q))
+      .map((o, i) => [rank(o.label), i, o])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+      .slice(0, 50)
+      .map(([, , o]) => o);
   }, [query, options, selected, requireQuery]);
+
+  useEffect(() => {
+    listRef.current?.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  const showList = open && visible.length > 0;
+
+  function pick(o) {
+    onSelect(o.id);
+    setQuery("");
+    setOpen(false);
+  }
+
+  function onKeyDown(e) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((a) => Math.min(a + 1, visible.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
+    } else if (e.key === "Enter" && showList) {
+      e.preventDefault();
+      pick(visible[active]);
+      e.currentTarget.blur();
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  }
 
   return (
     <div className="relative">
-      <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
+      <Search size={16} strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
       <input
+        id={id}
+        role="combobox"
+        aria-expanded={showList}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        autoComplete="off"
         value={open ? query : selected?.label ?? ""}
         onChange={(e) => {
           // Reopen on any edit: after a pick the box stays focused but closed,
           // and typing or deleting there used to be ignored.
           setQuery(e.target.value);
+          setActive(0);
           setOpen(true);
         }}
         onFocus={(e) => {
@@ -39,27 +93,35 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
           requestAnimationFrame(() => input.select());
         }}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onKeyDown={onKeyDown}
         placeholder={placeholder}
         disabled={disabled}
-        className="w-full rounded-xl border border-line bg-paper py-3 pl-10 pr-8 text-[15px] text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-moss/40 focus:border-moss transition-shadow disabled:opacity-40 disabled:cursor-not-allowed"
+        className="w-full h-11 rounded-lg border border-line-strong bg-paper pl-9 pr-8 text-[15px] text-ink placeholder:text-muted/80 truncate transition-[border-color,box-shadow] hover:border-ink/30 focus:outline-none focus:border-green focus:shadow-[0_0_0_3px_rgba(27,122,79,0.15)] disabled:bg-canvas disabled:text-muted disabled:cursor-not-allowed disabled:hover:border-line-strong"
       />
-      {!requireQuery && <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/30 pointer-events-none" />}
-      {open && visible.length > 0 && (
-        <ul className="absolute z-20 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border border-line bg-paper shadow-xl">
-          {visible.map((o) => (
-            <li key={o.id}>
+      {!requireQuery && (
+        <ChevronDown size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+      )}
+      {showList && (
+        <ul
+          id={listId}
+          ref={listRef}
+          role="listbox"
+          className="absolute z-30 mt-1.5 w-full max-h-72 overflow-y-auto rounded-lg border border-line bg-paper py-1 shadow-[0_12px_32px_-8px_rgba(23,32,27,0.18),0_2px_6px_rgba(23,32,27,0.06)]"
+        >
+          {visible.map((o, i) => (
+            <li key={o.id} role="option" aria-selected={i === active}>
               <button
                 type="button"
+                tabIndex={-1}
+                onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  onSelect(o.id);
-                  setQuery("");
-                  setOpen(false);
+                  pick(o);
                 }}
-                className="w-full text-left px-3.5 py-2 hover:bg-paper-dim text-sm text-ink"
+                className={`w-full text-left px-3 py-2 text-sm leading-snug transition-colors ${i === active ? "bg-canvas text-ink" : "text-ink"}`}
               >
-                {o.label}
-                {o.sub && <span className="text-ink/40"> · {o.sub}</span>}
+                <span className={o.id === value ? "font-medium text-green" : ""}>{o.label}</span>
+                {o.sub && <span className="block text-xs text-muted mt-0.5">{o.sub}</span>}
               </button>
             </li>
           ))}

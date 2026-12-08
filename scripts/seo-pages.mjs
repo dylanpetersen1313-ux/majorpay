@@ -3,8 +3,9 @@
 // searching things like "rutgers computer science salary") land on a real
 // page with the numbers on it, instead of an empty calculator.
 //
-// Pure functions: renderSite(data) returns a Map of "path/inside/dist" -> HTML.
-// vite.config.js writes them out after the build.
+// Pure functions: renderSite(data, images) returns a Map of "path" -> HTML.
+// vite.config.js writes them out after the build. Styles live in
+// public/site.css, shared with the methodology, terms and privacy pages.
 
 export const SITE = "https://tuitionvalue.com";
 
@@ -48,59 +49,43 @@ const median = (xs) => {
 const typicalAnnualCost = (t) => (t ? t.netPriceAvg ?? t.inStateSticker ?? t.outOfStateSticker ?? null : null);
 const yearLabel = (y) => (y && /^\d\d-\d\d$/.test(y) ? `20${y.slice(0, 2)}–${y.slice(3)}` : "2026–27");
 
-// ---------- shared page shell ----------
+// ---------- shared page shell (also used for methodology, terms, privacy) ----------
 
-const STYLE = `
-:root{color-scheme:dark}
-html{background-color:#0b2b20;background-image:radial-gradient(900px 620px at 88% -8%,rgba(29,107,78,.6),transparent 62%),radial-gradient(760px 560px at -10% 55%,rgba(29,107,78,.28),transparent 60%),linear-gradient(180deg,#0f3527 0%,#0b2b20 55%,#08231a 100%);min-height:100vh;box-sizing:border-box}
-*,*::before,*::after{box-sizing:inherit}
-body{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;background:transparent;color:#fff;line-height:1.6;max-width:880px;margin:0 auto;padding:28px 20px 72px;-webkit-font-smoothing:antialiased}
-h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;color:#fff}
-h1{font-size:clamp(32px,5.6vw,50px);letter-spacing:-.02em;line-height:1.05;margin:0 0 10px}
-h2{margin:44px 0 10px;font-size:23px;letter-spacing:-.01em}
-p,li,td{color:rgba(255,255,255,.74);font-size:15px}
-strong,b{color:#fff;font-weight:600}
-a{color:#b6f0cd;text-underline-offset:3px;text-decoration-color:rgba(182,240,205,.4)}
-a:hover{text-decoration-color:#b6f0cd}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:40px;flex-wrap:wrap}
-.logo{font-family:Fraunces,Georgia,serif;font-size:21px;color:#fff;text-decoration:none}
-.logo em{color:#b6f0cd}
-.nav{display:flex;gap:18px;align-items:center;font-size:14px}
-.nav a{color:rgba(255,255,255,.75);text-decoration:none}
-.nav a:hover{color:#fff}
-.nav .cta{background:#b6f0cd;color:#0b2b20;font-weight:700;border-radius:999px;padding:7px 14px}
-.nav .cta:hover{background:#fff;color:#0b2b20}
-.crumbs{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:14px}
-.crumbs a{color:rgba(255,255,255,.65)}
-.sub{color:rgba(255,255,255,.6);font-size:16px;margin:0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:28px 0 8px}
-.stat{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:14px;padding:16px 18px}
-.stat .v{font-family:Fraunces,Georgia,serif;font-size:30px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
-.stat .v.mint{color:#b6f0cd}
-.stat .l{font-size:13px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.35}
-.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;margin:10px 0;font-variant-numeric:tabular-nums}
-th{color:#fff;font-weight:500;font-size:13px;text-align:left;white-space:nowrap}
-th,td{border-bottom:1px solid rgba(255,255,255,.1);padding:9px 14px 9px 0;vertical-align:top}
-td.n,th.n{text-align:right;white-space:nowrap}
-td.rank{color:rgba(255,255,255,.4);width:2.5em}
-.muted{color:rgba(255,255,255,.4)}
-.cta-box{margin:44px 0 0;border:1px solid rgba(182,240,205,.3);background:rgba(182,240,205,.06);border-radius:16px;padding:20px 22px}
-.cta-box p{margin:0 0 12px;color:rgba(255,255,255,.8)}
-.btn{display:inline-block;background:#fff;color:#0b2b20;font-weight:600;text-decoration:none;border-radius:999px;padding:10px 18px;font-size:15px}
-.btn:hover{background:#b6f0cd}
-.links{columns:2 220px;column-gap:28px;padding:0;list-style:none;margin:8px 0}
-.links li{margin:0 0 6px;break-inside:avoid;font-size:14px}
-.links .muted{font-size:13px}
-.small{font-size:13px;color:rgba(255,255,255,.5)}
-footer{margin-top:56px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1)}
-footer p{font-size:13px;color:rgba(255,255,255,.5);margin:6px 0}
-footer a{color:rgba(255,255,255,.7)}
-::selection{background:#b6f0cd;color:#0b2b20}
-@media (max-width:600px){.st{display:none}th,th.n{white-space:normal}th,td{padding-right:10px}td.rank{width:1.8em}.stat .v{font-size:26px}}
-`;
+export const FONT_LINKS = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">`;
 
-function page({ path, title, description, body, jsonLd = [], generatedAt }) {
+export const ANALYTICS = `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>`;
+
+export function siteNav() {
+  return `<header class="wrap top">
+<a class="logo" href="/" aria-label="Tuition Value home"><b>Tuition</b><span>Value</span></a>
+<nav class="nav" aria-label="Main"><a href="/colleges/">Colleges</a><a class="wide" href="/majors/">Majors</a><a class="wide" href="/methodology.html">Methodology</a><a class="nav-cta" href="/#calculator">Open calculator</a></nav>
+</header>`;
+}
+
+export function siteFooter(generatedAt) {
+  const built = generatedAt
+    ? ` Data file built ${new Date(generatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}.`
+    : "";
+  return `<footer class="site-footer">
+<div class="wrap">
+<div class="foot-grid">
+<div class="foot-about"><a class="logo" href="/"><b>Tuition</b><span>Value</span></a><p>What college costs and what it pays, school by school and major by major, from U.S. Department of Education data.</p></div>
+<div class="foot-cols">
+<div><p>Explore</p><ul><li><a href="/calculator/">Cost calculator</a></li><li><a href="/colleges/">Colleges</a></li><li><a href="/majors/">Majors</a></li></ul></div>
+<div><p>About the data</p><ul><li><a href="/methodology.html">Methodology</a></li><li><a href="/terms.html">Terms &amp; data disclaimer</a></li><li><a href="/privacy.html">Privacy</a></li></ul></div>
+<div><p>Contact</p><ul><li><a href="mailto:tuitionvalue@gmail.com">tuitionvalue@gmail.com</a></li><li><a href="https://www.tiktok.com/@tuitionvalue" target="_blank" rel="noopener noreferrer">TikTok @tuitionvalue</a></li></ul></div>
+</div>
+</div>
+<p class="fine">Data: U.S. Dept. of Education College Scorecard (earnings) and IPEDS (prices).${built} Not affiliated with the Dept. of Education or any school listed. Informational only, not financial or career advice. Individual pay varies a lot.</p>
+</div>
+</footer>`;
+}
+
+function page({ path, title, description, band, body, jsonLd = [], generatedAt, image }) {
   const url = SITE + path;
   const ld = jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("\n");
   return `<!doctype html>
@@ -116,30 +101,24 @@ function page({ path, title, description, body, jsonLd = [], generatedAt }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
+${image ? `<meta property="og:image" content="${esc(image.src)}">\n<meta name="twitter:card" content="summary_large_image">` : `<meta name="twitter:card" content="summary">`}
 <meta name="theme-color" content="#0b2b20">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>${STYLE}</style>
+${FONT_LINKS}
 ${ld}
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
-<script defer src="/_vercel/insights/script.js"></script>
+${ANALYTICS}
 </head>
 <body>
-<header class="top">
-<a class="logo" href="/">Tuition <em>Value</em></a>
-<nav class="nav"><a href="/colleges/">Colleges</a><a href="/majors/">Majors</a><a class="cta" href="/">Cost calculator</a></nav>
-</header>
-<main>
+<div class="band">
+${siteNav()}
+<div class="wrap band-body">
+${band}
+</div>
+</div>
+<main class="wrap">
 ${body}
 </main>
-<footer>
-<p>Salaries: U.S. Department of Education College Scorecard, median earnings four years after a bachelor's degree. Prices: IPEDS, ${esc(
-    "projected to the current academic year"
-  )}. Data file built ${esc(new Date(generatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }))}.</p>
-<p><a href="/methodology.html">Methodology</a> · <a href="/terms.html">Terms &amp; data disclaimer</a> · <a href="/privacy.html">Privacy</a> · Not affiliated with any school. Informational only, not financial advice.</p>
-</footer>
+${siteFooter(generatedAt)}
 </body>
 </html>
 `;
@@ -151,9 +130,30 @@ const breadcrumbLd = (items) => ({
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })),
 });
 
+const stats = (items) =>
+  `<dl class="stats">${items
+    .map(([value, label, good]) => `<div class="stat"><dt>${esc(label)}</dt><dd${good ? ' class="good"' : ""}>${value}</dd></div>`)
+    .join("")}</dl>`;
+
+const cta = (text) => `<div class="cta"><p>${text}</p><a class="btn" href="/#calculator">Open the calculator</a></div>`;
+
+// Credited photo for the top of a college page (free license, via Wikimedia Commons).
+function photo(s, img) {
+  const generic = !img.artist || /^(self|unknown|own work)$/i.test(img.artist);
+  const who = generic ? "Wikimedia Commons contributor" : img.artist.length > 60 ? img.artist.slice(0, 57) + "…" : img.artist;
+  const license = img.licenseUrl ? `<a href="${esc(img.licenseUrl)}" rel="license noopener" target="_blank">${esc(img.license)}</a>` : esc(img.license);
+  const isArea = img.kind === "area";
+  return `<figure class="photo"><img src="${esc(img.src)}" width="${img.width}" height="${img.height}" alt="${
+    isArea ? esc(img.place) : `${esc(s.name)} campus`
+  }" fetchpriority="high" decoding="async">
+<figcaption>${isArea ? `Pictured: ${esc(img.place)}, where the college is located. ` : ""}Photo: <a href="${esc(
+    img.page
+  )}" rel="noopener" target="_blank">${esc(who)}</a>, ${license}, via Wikimedia Commons</figcaption></figure>`;
+}
+
 // ---------- the site ----------
 
-export function renderSite(data) {
+export function renderSite(data, images = {}) {
   const { schools, generatedAt } = data;
   const pages = new Map();
   const majorList = data.majors; // majors offered at 5+ schools (what the site counts as "majors")
@@ -193,6 +193,7 @@ export function renderSite(data) {
   // ----- one page per college -----
   for (const s of schools) {
     const t = s.tuition;
+    const img = images[s.id];
     const annual = typicalAnnualCost(t);
     const programs = [...s.programs].filter((p) => p.earnings4yr != null).sort((a, b) => b.earnings4yr - a.earnings4yr);
     const isPublic = s.control === "Public";
@@ -200,22 +201,22 @@ export function renderSite(data) {
     const top = programs[0];
     const low = programs[programs.length - 1];
     const medianPay = programs.length ? median(programs.map((p) => p.earnings4yr)) : null;
+    const maxPay = top?.earnings4yr ?? 1;
 
-    const stats = [];
-    if (t?.netPriceAvg != null) stats.push([money(t.netPriceAvg), "Average net price per year, after grants and scholarships"]);
-    if (isPublic && t?.inStateSticker != null) stats.push([money(t.inStateSticker), "In-state sticker price per year"]);
-    if (isPublic && t?.outOfStateSticker != null && t.outOfStateSticker !== t.inStateSticker)
-      stats.push([money(t.outOfStateSticker), "Out-of-state sticker price per year"]);
-    if (!isPublic && t?.inStateSticker != null) stats.push([money(t.inStateSticker), "Sticker price per year"]);
-    if (annual != null) stats.push([money(annual * 4), `Four years at ${t?.netPriceAvg != null ? "the average net price" : "that price"}`]);
-    if (top) stats.push([money(top.earnings4yr), `Highest median salary: ${top.major}`, true]);
+    const figures = [];
+    if (t?.netPriceAvg != null) figures.push([money(t.netPriceAvg), "Average net price per year"]);
+    if (isPublic && t?.inStateSticker != null) figures.push([money(t.inStateSticker), "In-state sticker price"]);
+    if (isPublic && t?.outOfStateSticker != null && t.outOfStateSticker !== t.inStateSticker) figures.push([money(t.outOfStateSticker), "Out-of-state sticker price"]);
+    if (!isPublic && t?.inStateSticker != null) figures.push([money(t.inStateSticker), "Sticker price per year"]);
+    if (annual != null) figures.push([money(annual * 4), `Four years at ${t?.netPriceAvg != null ? "average net price" : "that price"}`]);
+    if (medianPay != null) figures.push([money(medianPay), "Typical major's median salary, year 4", true]);
 
     const summary = [];
     if (programs.length) {
       summary.push(
-        `${esc(s.name)} is a ${esc(s.control.toLowerCase())} college in ${esc(where)}. Federal data reports median salaries for ${
-          programs.length
-        } of its bachelor's programs, measured four years after graduation.`
+        `${esc(s.name)} is a ${esc(s.control.toLowerCase())} college in ${esc(where)}. Federal data reports median salaries for ${programs.length} of its bachelor's ${
+          programs.length === 1 ? "program" : "programs"
+        }, measured four years after graduation.`
       );
       if (programs.length > 1)
         summary.push(
@@ -228,7 +229,7 @@ export function renderSite(data) {
     if (t?.netPriceAvg != null)
       summary.push(
         `Families on financial aid paid an average of ${money(t.netPriceAvg)} a year after grants and scholarships${
-          t.inStateSticker != null ? `, compared with a sticker price of ${money(isPublic ? t.inStateSticker : t.inStateSticker)}${isPublic ? " in-state" : ""}` : ""
+          t.inStateSticker != null ? `, compared with a sticker price of ${money(t.inStateSticker)}${isPublic ? " in-state" : ""}` : ""
         }.`
       );
     else if (!t) summary.push(`Price data for ${esc(s.name)} isn't available in the federal files, so only salaries are shown.`);
@@ -242,9 +243,10 @@ export function renderSite(data) {
     const majorRows = programs
       .map((p) => {
         const left = annual != null ? p.earnings4yr - annual : null;
-        return `<tr><td>${majorLink(p.major)}</td><td class="n">${money(p.earnings4yr)}</td>${
-          annual != null ? `<td class="n">${money(left)}</td>` : ""
-        }</tr>`;
+        return `<tr><td>${majorLink(p.major)}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(
+          2,
+          Math.round((p.earnings4yr / maxPay) * 120)
+        )}px"></span></td><td class="n">${money(p.earnings4yr)}</td>${annual != null ? `<td class="n">${money(left)}</td>` : ""}</tr>`;
       })
       .join("");
 
@@ -262,23 +264,27 @@ export function renderSite(data) {
     if (top) descBits.push(`median salaries for ${programs.length} majors, up to ${money(top.earnings4yr)}`);
     const description = `${s.name} (${s.city}, ${s.state}) cost and salary by major: ${descBits.join(", ")}. Federal College Scorecard and IPEDS data.`;
 
-    const body = `
+    const band = `<div class="hero-grid${img ? " has-photo" : ""}">
+<div>
 <p class="crumbs"><a href="/colleges/">Colleges</a> › <a href="/colleges/#${s.state.toLowerCase()}">${esc(stateName(s.state))}</a></p>
 <h1>${esc(s.name)}</h1>
-<p class="sub">${esc(where)} · ${esc(s.control)}${s.size ? ` · ${num(s.size)} undergraduates` : ""}</p>
+<p class="meta">${esc(where)} · ${esc(s.control)}${s.size ? ` · ${num(s.size)} undergraduates` : ""}</p>
+</div>
+${img ? photo(s, img) : ""}
+</div>`;
 
-${stats.length ? `<div class="stats">${stats.map(([v, l, mint]) => `<div class="stat"><div class="v${mint ? " mint" : ""}">${v}</div><div class="l">${esc(l)}</div></div>`).join("")}</div>` : ""}
-
-${summary.map((p) => `<p>${p}</p>`).join("\n")}
+    const body = `
+${figures.length ? stats(figures) : ""}
+<div class="summary">${summary.map((p) => `<p>${p}</p>`).join("\n")}</div>
 
 ${
   programs.length
     ? `<h2>Salary by major</h2>
-<p class="small">Median annual earnings four years after graduation${
+<p class="note">Median annual earnings four years after graduation${
         annual != null ? `. "Salary minus yearly cost" subtracts the ${t?.netPriceAvg != null ? "average net price" : "yearly price"} (${money(annual)}).` : "."
       }</p>
-<div class="scroll"><table>
-<thead><tr><th>Major</th><th class="n">Salary, year 4</th>${annual != null ? `<th class="n">Salary minus yearly cost</th>` : ""}</tr></thead>
+<div class="table"><table>
+<thead><tr><th>Major</th><th class="barcell"></th><th class="n">Salary, year 4</th>${annual != null ? `<th class="n">Salary minus yearly cost</th>` : ""}</tr></thead>
 <tbody>${majorRows}</tbody>
 </table></div>`
     : ""
@@ -287,26 +293,23 @@ ${
 ${
   incomeRows && incomeRows.length
     ? `<h2>Cost by family income</h2>
-<p class="small">Average net price, what families in each income bracket paid after grants and scholarships, ${priceYear} (estimated).${
+<p class="note">Average net price, what families in each income bracket paid after grants and scholarships, ${priceYear} (estimated).${
         isPublic ? " These figures are for in-state students; out-of-state students at public schools usually pay more." : ""
       }</p>
-<div class="scroll"><table>
+<div class="table"><table>
 <thead><tr><th>Family income</th><th class="n">Per year</th><th class="n">Four years</th></tr></thead>
 <tbody>${incomeRows.join("")}</tbody>
 </table></div>`
     : ""
 }
 
-<div class="cta-box">
-<p><strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with up to four other schools.</p>
-<a class="btn" href="/">Open the cost calculator →</a>
-</div>
+${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with up to four other schools.`)}
 
 ${
   nearby.length
     ? `<h2>Other colleges in ${esc(stateName(s.state))}</h2>
 <ul class="links">${nearby.map((o) => `<li><a href="${schoolPath(o)}">${esc(o.name)}</a></li>`).join("")}</ul>
-<p class="small"><a href="/colleges/#${s.state.toLowerCase()}">All ${byState.get(s.state).length} colleges in ${esc(stateName(s.state))}</a></p>`
+<p class="note"><a href="/colleges/#${s.state.toLowerCase()}">All ${byState.get(s.state).length} colleges in ${esc(stateName(s.state))}</a></p>`
     : ""
 }
 `;
@@ -318,6 +321,7 @@ ${
         name: s.name,
         address: { "@type": "PostalAddress", addressLocality: s.city, addressRegion: s.state, addressCountry: "US" },
         url: SITE + path,
+        ...(img && img.kind !== "area" ? { image: img.src } : {}),
       },
       breadcrumbLd([
         ["Colleges", "/colleges/"],
@@ -325,7 +329,7 @@ ${
       ]),
     ];
 
-    pages.set(path, page({ path, title: `${s.name}: Cost and Salary by Major | Tuition Value`, description, body, jsonLd, generatedAt }));
+    pages.set(path, page({ path, title: `${s.name}: Cost and Salary by Major | Tuition Value`, description, band, body, jsonLd, generatedAt, image: img }));
   }
 
   // ----- one page per major -----
@@ -345,9 +349,11 @@ ${
     const tableRows = rows
       .map(({ s, pay }, i) => {
         const annual = typicalAnnualCost(s.tuition);
-        return `<tr><td class="rank">${i + 1}</td><td><a href="${schoolPath(s)}">${esc(s.name)}</a></td><td class="st">${esc(s.state)}</td><td class="n">${money(pay)}</td><td class="n">${
-          annual != null ? money(annual) : '<span class="muted">n/a</span>'
-        }</td></tr>`;
+        return `<tr><td class="rank">${i + 1}</td><td><a href="${schoolPath(s)}">${esc(s.name)}</a></td><td class="st muted">${esc(
+          s.state
+        )}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(2, Math.round((pay / hi.pay) * 120))}px"></span></td><td class="n">${money(
+          pay
+        )}</td><td class="n">${annual != null ? money(annual) : '<span class="muted">n/a</span>'}</td></tr>`;
       })
       .join("");
 
@@ -355,36 +361,33 @@ ${
       hi.pay
     )}, with yearly net price. Federal College Scorecard data.`;
 
-    const body = `
-<p class="crumbs"><a href="/majors/">Majors</a></p>
+    const band = `<p class="crumbs"><a href="/majors/">Majors</a></p>
 <h1>${esc(m.major)}: salary by college</h1>
-<p class="sub">Median earnings four years after a bachelor's degree, at ${rows.length} colleges</p>
+<p class="lede">Median earnings four years after a bachelor's degree, at ${rows.length} colleges.</p>`;
 
-<div class="stats">
-<div class="stat"><div class="v mint">${money(hi.pay)}</div><div class="l">Highest: ${esc(hi.s.name)}</div></div>
-<div class="stat"><div class="v">${money(med)}</div><div class="l">Middle college</div></div>
-<div class="stat"><div class="v">${money(lo.pay)}</div><div class="l">Lowest: ${esc(lo.s.name)}</div></div>
-<div class="stat"><div class="v">${num(rows.length)}</div><div class="l">Colleges with salary data</div></div>
-</div>
+    const body = `
+${stats([
+  [money(hi.pay), `Highest: ${hi.s.name}`, true],
+  [money(med), "Middle college"],
+  [money(lo.pay), `Lowest: ${lo.s.name}`],
+  [num(rows.length), "Colleges with salary data"],
+])}
 
-<p>Four years after graduating, ${esc(m.major)} graduates at the middle college in the federal data earned ${money(med)} a year. The gap between the
+<div class="summary"><p>Four years after graduating, ${esc(m.major)} graduates at the middle college in the federal data earned ${money(med)} a year. The gap between the
 highest-paying college, <a href="${schoolPath(hi.s)}">${esc(hi.s.name)}</a> (${money(hi.pay)}), and the lowest, <a href="${schoolPath(lo.s)}">${esc(
       lo.s.name
-    )}</a> (${money(lo.pay)}), is ${money(hi.pay - lo.pay)}. Where you study changes what the same degree pays, and so does what you pay to get it.</p>
+    )}</a> (${money(lo.pay)}), is ${money(hi.pay - lo.pay)}. Where you study changes what the same degree pays, and so does what you pay to get it.</p></div>
 
 <h2>Every college, ranked by salary</h2>
-<p class="small">Yearly cost is the average net price after grants and scholarships. Pick your income in the calculator for a closer estimate.</p>
-<div class="scroll"><table>
-<thead><tr><th></th><th>College</th><th class="st">State</th><th class="n">Salary, year 4</th><th class="n">Yearly cost</th></tr></thead>
+<p class="note">Yearly cost is the average net price after grants and scholarships. Pick your income in the calculator for a closer estimate.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>College</th><th class="st">State</th><th class="barcell"></th><th class="n">Salary, year 4</th><th class="n">Yearly cost</th></tr></thead>
 <tbody>${tableRows}</tbody>
 </table></div>
 
-<div class="cta-box">
-<p><strong>Compare ${esc(m.major)} at the schools you're considering.</strong> See the price for your family's income, side by side.</p>
-<a class="btn" href="/">Open the cost calculator →</a>
-</div>
+${cta(`<strong>Compare ${esc(m.major)} at the schools you're considering.</strong> See the price for your family's income, side by side.`)}
 
-<p class="small" style="margin-top:28px"><a href="/majors/">All ${majorList.length} majors</a></p>
+<p class="note" style="margin-top:24px"><a href="/majors/">All ${majorList.length} majors</a></p>
 `;
 
     const jsonLd = [
@@ -393,7 +396,7 @@ highest-paying college, <a href="${schoolPath(hi.s)}">${esc(hi.s.name)}</a> (${m
         [m.major, path],
       ]),
     ];
-    pages.set(path, page({ path, title: `${m.major} Salary by College | Tuition Value`, description, body, jsonLd, generatedAt }));
+    pages.set(path, page({ path, title: `${m.major} Salary by College | Tuition Value`, description, band, body, jsonLd, generatedAt }));
   }
 
   // ----- index pages -----
@@ -405,17 +408,18 @@ highest-paying college, <a href="${schoolPath(hi.s)}">${esc(hi.s.name)}</a> (${m
       title: "Colleges: Cost and Salary by Major | Tuition Value",
       description: `Cost and median salary by major for U.S. colleges, from federal College Scorecard and IPEDS data. Browse by state.`,
       generatedAt,
-      body: `
+      band: `<p class="eyebrow">Browse</p>
 <h1>Colleges</h1>
-<p class="sub">Colleges with federal salary data, by state. Each page shows the price and the median salary for every major.</p>
-<p class="small" style="margin-top:18px">${states.map((st) => `<a href="#${st.toLowerCase()}">${esc(st)}</a>`).join(" · ")}</p>
+<p class="lede">Every college with federal salary data, by state. Each page shows the price and the median salary for every major.</p>`,
+      body: `
+<nav class="jump" aria-label="Jump to a state">${states.map((st) => `<a href="#${st.toLowerCase()}">${esc(st)}</a>`).join("")}</nav>
 ${states
   .map(
-    (st) => `<h2 id="${st.toLowerCase()}">${esc(stateName(st))} <span class="muted" style="font-size:15px">${byState.get(st).length}</span></h2>
+    (st) => `<section class="state"><h2 id="${st.toLowerCase()}">${esc(stateName(st))}<span class="count">${byState.get(st).length}</span></h2>
 <ul class="links">${byState
       .get(st)
       .map((s) => `<li><a href="${schoolPath(s)}">${esc(s.name)}</a> <span class="muted">${esc(s.city)}</span></li>`)
-      .join("")}</ul>`
+      .join("")}</ul></section>`
   )
   .join("\n")}
 `,
@@ -430,10 +434,11 @@ ${states
       title: "Majors: Salary by College | Tuition Value",
       description: `Median salary four years after graduation for ${majorList.length} majors, ranked college by college. Federal College Scorecard data.`,
       generatedAt,
-      body: `
+      band: `<p class="eyebrow">Browse</p>
 <h1>Majors</h1>
-<p class="sub">${majorList.length} majors offered at five or more colleges. Each page ranks every college by what its graduates earn four years out.</p>
-<div class="scroll"><table>
+<p class="lede">${majorList.length} majors offered at five or more colleges. Each page ranks every college by what its graduates earn four years out.</p>`,
+      body: `
+<div class="table"><table>
 <thead><tr><th>Major</th><th class="n">Colleges</th><th class="n">Middle salary, year 4</th></tr></thead>
 <tbody>${majorsAlpha
         .map((m) => {

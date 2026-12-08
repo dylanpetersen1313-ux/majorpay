@@ -1,394 +1,377 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { ArrowUp, ArrowDown, Calculator } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import stats from "virtual:landing-stats";
+import SiteNav from "../components/SiteNav";
 import Footer from "../components/Footer";
-import { CalculatorCard } from "../components/Calculator";
+import { CalculatorCard, CalculatorSkeleton } from "../components/Calculator";
 import { SalaryDataProvider, useSalaryDataStatus } from "../lib/SalaryDataContext";
 import { formatMoney } from "../lib/format";
 import { CONTACT_EMAIL, TIKTOK_HANDLE, TIKTOK_URL } from "../lib/contact";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const CALCULATOR = "#calculator";
-
 const EASE = [0.22, 1, 0.36, 1];
 const fmt = (n) => n.toLocaleString("en-US");
+const compact = (n) => `$${Math.round(n / 1000)}K`;
 
-/* ------------------------------------------------------------------ */
-/* Nav                                                                 */
-/* ------------------------------------------------------------------ */
-
-function LandingNav() {
-  const [solid, setSolid] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
+// Gentle fade-up as a block scrolls into view. Nothing else moves.
+function Reveal({ children, delay = 0, className = "" }) {
   return (
-    <motion.header
-      initial={{ y: -24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        solid ? "bg-forest/85 backdrop-blur-md border-b border-white/10" : "bg-transparent"
-      }`}
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.6, ease: EASE, delay }}
+      className={className}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between text-white">
-        <a href="/" className="font-display text-xl tracking-tight">
-          Tuition <em className="text-mint">Value</em>
-        </a>
-        <nav className="flex items-center gap-6 text-sm">
-          <a href="/colleges/" className="hidden md:inline text-white/70 hover:text-white transition-colors">Colleges</a>
-          <a href="/majors/" className="hidden md:inline text-white/70 hover:text-white transition-colors">Majors</a>
-          <a href="/methodology.html" className="hidden sm:inline text-white/70 hover:text-white transition-colors">Methodology</a>
-          <a
-            href={CALCULATOR}
-            className="group relative inline-flex items-center gap-2 rounded-full bg-mint text-forest pl-4 pr-3 sm:pl-5 sm:pr-4 py-2.5 text-[15px] font-bold tracking-tight ring-2 ring-mint/40 ring-offset-2 ring-offset-transparent shadow-[0_0_32px_-4px_rgba(182,240,205,0.75)] hover:bg-white hover:shadow-[0_0_44px_-2px_rgba(182,240,205,0.95)] transition-all"
-          >
-            <span className="absolute inset-0 rounded-full bg-mint/60 animate-ping opacity-30 group-hover:opacity-0 pointer-events-none" aria-hidden="true" />
-            <Calculator size={17} strokeWidth={2.5} className="relative" />
-            <span className="relative">Cost calculator</span>
-            <ArrowUp size={17} strokeWidth={2.5} className="relative transition-transform group-hover:-translate-y-0.5" />
-          </a>
-        </nav>
-      </div>
-    </motion.header>
+      {children}
+    </motion.div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Hero                                                                */
-/* ------------------------------------------------------------------ */
+const sectionTitle = "text-[28px] sm:text-[36px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink";
+const eyebrow = "text-sm font-medium text-green";
+const textLink = "font-medium text-green underline underline-offset-4 decoration-green/30 hover:decoration-green transition-colors";
 
-function RevealLine({ children, delay, className = "" }) {
-  return (
-    <span className="block overflow-hidden pb-[0.22em] -mb-[0.14em] pr-[0.12em]">
-      <motion.span
-        className={`block ${className}`}
-        initial={{ y: "110%" }}
-        animate={{ y: "0%" }}
-        transition={{ duration: 1.1, ease: EASE, delay }}
-      >
-        {children}
-      </motion.span>
-    </span>
-  );
-}
+/* ------------------------------------------------------------------ */
+/* Top: headline on the brand gradient, calculator overlapping below    */
+/* ------------------------------------------------------------------ */
 
 function CalculatorLoader() {
   const { ready, error } = useSalaryDataStatus();
-  if (ready) return <CalculatorCard />;
-  return (
-    <div className="rounded-3xl bg-paper shadow-[0_40px_100px_-40px_rgba(0,0,0,0.6)] p-6 sm:p-10 min-h-[360px] flex items-center justify-center">
-      <p className={`text-sm text-ink/55 ${error ? "" : "animate-pulse"}`}>
-        {error ? "Couldn't load the salary data. Try refreshing the page." : "Loading salary and price data…"}
-      </p>
-    </div>
-  );
+  return ready ? <CalculatorCard /> : <CalculatorSkeleton error={!!error} />;
 }
 
 function Hero() {
   return (
-    <section id="calculator" className="relative scroll-mt-0 pt-28 sm:pt-32 pb-20 sm:pb-28 text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-10">
-          <h1 className="font-display font-normal tracking-[-0.03em] leading-[0.95] text-[clamp(2.6rem,6.4vw,5.6rem)]">
-            <RevealLine delay={0.35}>Know the price.</RevealLine>
-            <RevealLine delay={0.5} className="italic text-mint">Know the payoff.</RevealLine>
-          </h1>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.7 }}
-            className="text-white/65 max-w-sm lg:text-right lg:pb-3"
-          >
-            Pick a school and a major to see what it costs and what graduates earn. Compare up to five.
-          </motion.p>
+    <>
+      <section className="on-dark relative bg-forest-gradient text-white">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-32 sm:pb-40">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
+            <h1 className="text-[40px] sm:text-[60px] font-semibold leading-[1.03] tracking-[-0.045em] max-w-3xl">
+              Know the price.
+              <br />
+              <span className="text-mint">Know the payoff.</span>
+            </h1>
+            <p className="mt-6 text-lg text-white/75 max-w-xl leading-relaxed">
+              See what a degree costs at a U.S. college and what graduates of that program earn four years later. Compare up to five options side
+              by side.
+            </p>
+            <p className="mt-5 text-sm text-white/50">Free. No sign-up. U.S. Department of Education data.</p>
+          </motion.div>
         </div>
+      </section>
 
+      <section id="calculator" className="relative px-5 sm:px-8 scroll-mt-20">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.6 }}
-          className="mt-10 sm:mt-12"
+          transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
+          className="max-w-6xl mx-auto -mt-24 sm:-mt-28 relative"
         >
           <SalaryDataProvider>
             <CalculatorLoader />
           </SalaryDataProvider>
         </motion.div>
-
-        <a href="#about" className="mt-12 inline-flex items-center gap-2 text-sm text-white/55 hover:text-white transition-colors">
-          What is Tuition Value?
-          <ArrowDown size={15} />
-        </a>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Section marker: numbered label + hairline that separates sections   */
-/* now that the background runs continuously down the page.            */
+/* How it works                                                         */
 /* ------------------------------------------------------------------ */
 
-function SectionMarker({ n, label }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.8, ease: EASE }}
-      className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.22em]"
-    >
-      <span className="tabular text-mint">{n}</span>
-      <span className="text-white/60">{label}</span>
-      <motion.span
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 1.2, ease: EASE, delay: 0.1 }}
-        className="h-px flex-1 origin-left bg-gradient-to-r from-white/25 via-white/10 to-transparent"
-      />
-    </motion.div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* About: what the site is                                             */
-/* ------------------------------------------------------------------ */
-
-const ABOUT_POINTS = [
-  { value: fmt(stats.majorCount), label: "majors with salary data" },
-  { value: "5", label: "options compared side by side" },
+const STEPS = [
+  ["Choose a college and a major", "Search any of the colleges in the federal data, then pick from the majors that school reports salaries for."],
+  [
+    "Add what changes the price",
+    "Residency and family income turn the sticker price into an estimate of what families like yours actually paid after grants and scholarships.",
+  ],
+  ["Compare up to five", "Add other schools or majors and see salary, yearly cost, and total cost lined up in one table."],
 ];
 
-function About() {
+function HowItWorks() {
   return (
-    <section id="about" className="relative text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-      <SectionMarker n="01" label="About Tuition Value" />
-      <div className="mt-10 sm:mt-14 grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-20">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, ease: EASE }}
-        >
-          <h2 className="font-display text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[1.02] tracking-[-0.02em]">
-            A free college cost and <em className="text-mint">salary calculator.</em>
-          </h2>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
-          className="space-y-5 text-lg text-white/70 leading-relaxed"
-        >
-          <p>
-            Tuition Value shows what a degree costs and what it pays, school by school and major by major. Pick a college and a major to see the
-            yearly price, the total over four years, and the median salary graduates of that program earn four years after finishing.
+    <section className="bg-canvas">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32 grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+        <Reveal>
+          <p className={eyebrow}>How it works</p>
+          <h2 className={`mt-3 ${sectionTitle} max-w-md`}>A college decision, priced out in a minute.</h2>
+          <p className="mt-5 text-ink-2 leading-relaxed max-w-md">
+            Tuition Value puts two federal numbers side by side: what a school costs, and what its graduates in a given major earn. It covers{" "}
+            {fmt(stats.majorCount)} majors.
           </p>
-          <p>
-            Add your residency and family income to see the price you would actually pay, not just the sticker price. Then compare up to five
-            options side by side.
-          </p>
-          <p>
-            Every number comes from the U.S. Department of Education: earnings from the College Scorecard and prices from IPEDS. It is free, there is
-            no sign-up, and we are not affiliated with any school.
-          </p>
-
-          <dl className="pt-6 grid grid-cols-2 gap-4 border-t border-white/10">
-            {ABOUT_POINTS.map((p) => (
-              <div key={p.label}>
-                <dt className="sr-only">{p.label}</dt>
-                <dd className="font-display tabular text-3xl sm:text-4xl text-white">{p.value}</dd>
-                <dd className="mt-1 text-sm text-white/50 leading-snug">{p.label}</dd>
-              </div>
+        </Reveal>
+        <Reveal delay={0.05}>
+          <ol className="border-t border-line">
+            {STEPS.map(([title, body], i) => (
+              <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-2 py-6 border-b border-line">
+                <span className="text-sm font-medium text-muted tabular pt-0.5">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink">{title}</h3>
+                  <p className="mt-1.5 text-ink-2 leading-relaxed">{body}</p>
+                </div>
+              </li>
             ))}
-          </dl>
-        </motion.div>
-      </div>
+          </ol>
+        </Reveal>
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Statement: words light up as you scroll                             */
+/* Chart: same major, very different pay                               */
 /* ------------------------------------------------------------------ */
 
-const STATEMENT =
-  "College is priced like a mystery and sold like a promise. We put the real price next to the real paycheck, school by school, major by major.";
-
-function Statement() {
-  const root = useRef(null);
-
-  useGSAP(
-    () => {
-      const words = gsap.utils.toArray("[data-word]");
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          words,
-          { opacity: 0.2 },
-          {
-            opacity: 1,
-            stagger: 0.12,
-            ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top 75%", end: "bottom 60%", scrub: 0.6 },
-          }
-        );
-      });
-    },
-    { scope: root }
-  );
+function SalaryHistogram({ spread }) {
+  const { bins, median, major, schools } = spread;
+  const lo = bins[0].from;
+  const hi = bins[bins.length - 1].to;
+  const pos = (x) => ((x - lo) / (hi - lo)) * 100;
+  const maxCount = Math.max(...bins.map((b) => b.count));
+  const yMax = Math.ceil(maxCount / 25) * 25;
+  const gridlines = [yMax / 3, (2 * yMax) / 3, yMax].map(Math.round);
+  const ticks = [];
+  for (let x = Math.ceil(lo / 50000) * 50000; x <= hi; x += 50000) ticks.push(x);
+  const [hover, setHover] = useState(null);
 
   return (
-    <section ref={root} className="relative text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-        <SectionMarker n="02" label="Why this exists" />
-        <p className="mt-10 sm:mt-14 font-display text-[clamp(2rem,5.2vw,4.6rem)] leading-[1.06] tracking-[-0.02em]">
-          {STATEMENT.split(" ").map((w, i) => (
-            <span key={i} data-word className="inline-block mr-[0.24em]">
-              {w}
+    <figure>
+      <figcaption>
+        <p className="text-[15px] font-semibold text-ink">{major}: median salary four years after graduation, by college</p>
+        <p className="mt-1 text-sm text-muted">
+          Each bar counts the colleges whose graduates' median falls in a $10,000 range. {fmt(schools)} colleges.
+        </p>
+      </figcaption>
+
+      <div className="mt-8 grid grid-cols-[2rem_1fr] gap-2">
+        {/* y-axis labels */}
+        <div className="relative h-56 sm:h-64 text-[11px] text-muted tabular" aria-hidden="true">
+          {gridlines.map((g) => (
+            <span key={g} className="absolute right-0 translate-y-1/2" style={{ bottom: `${(g / yMax) * 100}%` }}>
+              {g}
             </span>
           ))}
-        </p>
+          <span className="absolute right-0 bottom-0 translate-y-1/2">0</span>
+        </div>
+
+        <div>
+          <div className="relative h-56 sm:h-64 border-b border-ink/25" onMouseLeave={() => setHover(null)}>
+            {gridlines.map((g) => (
+              <div key={g} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${(g / yMax) * 100}%` }} aria-hidden="true" />
+            ))}
+
+            {/* median marker */}
+            <div className="absolute top-0 bottom-0 border-l border-ink/50 pointer-events-none" style={{ left: `${pos(median)}%` }} aria-hidden="true">
+              <span className="absolute top-0 left-2 whitespace-nowrap text-xs font-medium text-ink bg-paper/90 pr-1">Median {formatMoney(median)}</span>
+            </div>
+
+            <div className="absolute inset-0 grid items-end" style={{ gridTemplateColumns: `repeat(${bins.length}, minmax(0, 1fr))` }}>
+              {bins.map((b, i) => (
+                <div key={b.from} className="relative h-full flex items-end justify-center px-px" onMouseEnter={() => setHover(i)}>
+                  {b.count > 0 && (
+                    <div
+                      className={`w-full max-w-[24px] rounded-t-[4px] transition-colors ${hover === i ? "bg-forest" : "bg-green"}`}
+                      style={{ height: `max(3px, ${(b.count / yMax) * 100}%)` }}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {hover != null && (
+              <div
+                className="absolute z-10 -translate-x-1/2 pointer-events-none rounded-md bg-ink text-white px-2.5 py-1.5 text-xs shadow-lg whitespace-nowrap"
+                style={{
+                  left: `clamp(70px, ${pos(bins[hover].from + 5000)}%, calc(100% - 70px))`,
+                  bottom: `calc(${(bins[hover].count / yMax) * 100}% + 10px)`,
+                }}
+              >
+                <span className="font-medium">
+                  {compact(bins[hover].from)}–{compact(bins[hover].to)}
+                </span>
+                <span className="text-white/70">
+                  {" "}
+                  · {bins[hover].count} {bins[hover].count === 1 ? "college" : "colleges"}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* x-axis */}
+          <div className="relative h-6 mt-2 text-[11px] text-muted tabular" aria-hidden="true">
+            {ticks.map((t) => (
+              <span key={t} className="absolute -translate-x-1/2" style={{ left: `${pos(t)}%` }}>
+                {compact(t)}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
-    </section>
-  );
-}
 
-/* ------------------------------------------------------------------ */
-/* Same major, different school                                        */
-/* ------------------------------------------------------------------ */
-
-function CountUp({ value, className }) {
-  const el = useRef(null);
-  useGSAP(() => {
-    const obj = { v: 0 };
-    const render = () => {
-      if (el.current) el.current.textContent = formatMoney(obj.v);
-    };
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      render();
-      gsap.to(obj, {
-        v: value,
-        duration: 2,
-        ease: "power3.out",
-        onUpdate: render,
-        scrollTrigger: { trigger: el.current, start: "top 85%", once: true },
-      });
-    });
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      obj.v = value;
-      render();
-    });
-  });
-  return (
-    <span ref={el} className={className}>
-      {formatMoney(value)}
-    </span>
+      {/* Same data as a table for screen readers */}
+      <div className="sr-only">
+        <table>
+          <caption>Number of colleges by {major} median salary range</caption>
+          <thead>
+            <tr>
+              <th>Salary range</th>
+              <th>Colleges</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bins.map((b) => (
+              <tr key={b.from}>
+                <td>
+                  {formatMoney(b.from)} to {formatMoney(b.to)}
+                </td>
+                <td>{b.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </figure>
   );
 }
 
 function Spread() {
   const { spread } = stats;
+  const figures = [
+    ["Lowest college", spread.min],
+    ["Median college", spread.median],
+    ["Highest college", spread.max],
+  ];
   return (
-    <section className="relative text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-        <SectionMarker n="03" label="Same major. Different school." />
-
-        <div className="mt-10 sm:mt-14 grid md:grid-cols-[1fr_auto_1fr] items-end gap-6 md:gap-10">
-          <div>
-            <CountUp value={spread.min} className="block font-display tabular text-[clamp(3rem,8vw,7rem)] leading-none tracking-[-0.03em] text-white/35" />
-            <p className="mt-3 text-sm text-white/55">Lowest median, {spread.major}</p>
-          </div>
-          <div className="hidden md:block h-px w-24 bg-white/20 mb-12" />
-          <div>
-            <CountUp value={spread.max} className="block font-display tabular text-[clamp(3rem,8vw,7rem)] leading-none tracking-[-0.03em] text-mint" />
-            <p className="mt-3 text-sm text-white/55">Highest median, {spread.major}</p>
-          </div>
+    <section className="bg-paper border-y border-line">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-20 items-end">
+          <Reveal>
+            <p className={eyebrow}>Why the school matters</p>
+            <h2 className={`mt-3 ${sectionTitle} max-w-md`}>Same major. Very different paychecks.</h2>
+            <p className="mt-5 text-ink-2 leading-relaxed max-w-md">
+              Four years after graduating, {spread.major} graduates' median pay ranges from {formatMoney(spread.min)} to {formatMoney(spread.max)}{" "}
+              depending on the college. What you pay to get there varies just as much.
+            </p>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <dl className="grid grid-cols-3 border-y border-line divide-x divide-line">
+              {figures.map(([name, value]) => (
+                <div key={name} className="py-5 px-3 sm:px-5 first:pl-0">
+                  <dt className="text-xs sm:text-[13px] text-muted">{name}</dt>
+                  <dd className="mt-1.5 text-[19px] sm:text-[28px] font-semibold tracking-[-0.03em] text-ink">{formatMoney(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
         </div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
-          className="mt-12 max-w-2xl text-lg sm:text-xl text-white/70 leading-relaxed"
-        >
-          Across {fmt(spread.schools)} schools, {spread.major} graduates' median pay four years out spans that whole range. Where you go changes what a
-          degree pays. So does what you pay to get there.
-        </motion.p>
+        <Reveal className="mt-16">
+          <SalaryHistogram spread={spread} />
+        </Reveal>
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Closing call to action                                              */
+/* Where the numbers come from                                          */
+/* ------------------------------------------------------------------ */
+
+const SOURCES = [
+  [
+    "Salaries",
+    "Median earnings four years after a bachelor's degree, from the College Scorecard. The Department of Education measures them with IRS tax records, so they are not self-reported.",
+  ],
+  [
+    "Prices",
+    "Sticker price, average net price, and net price by family income, from IPEDS, the federal survey every college that takes federal aid must answer.",
+  ],
+  ["Missing data", "When the government withholds a number to protect privacy, we leave it out. We never estimate or fill in a salary."],
+  ["Independence", "Tuition Value is free, needs no account, and is not paid by or affiliated with any school."],
+];
+
+function Sources() {
+  return (
+    <section className="bg-canvas">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32 grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+        <Reveal>
+          <p className={eyebrow}>The data</p>
+          <h2 className={`mt-3 ${sectionTitle} max-w-md`}>Where the numbers come from.</h2>
+          <p className="mt-5 text-ink-2 leading-relaxed max-w-md">
+            Every figure comes from the U.S. Department of Education and is calculated the same way for every school, so comparisons are fair.
+          </p>
+          <div className="mt-6 flex flex-col items-start gap-2.5 text-[15px]">
+            <a href="/methodology.html" className={textLink}>
+              Read the full methodology
+            </a>
+            <a href="/colleges/" className={textLink}>
+              Browse colleges
+            </a>
+            <a href="/majors/" className={textLink}>
+              Browse majors
+            </a>
+          </div>
+        </Reveal>
+        <Reveal delay={0.05}>
+          <dl className="border-t border-line">
+            {SOURCES.map(([term, body]) => (
+              <div key={term} className="grid sm:grid-cols-[9rem_1fr] gap-1 sm:gap-6 py-6 border-b border-line">
+                <dt className="font-semibold text-ink">{term}</dt>
+                <dd className="text-ink-2 leading-relaxed">{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Closing band                                                         */
 /* ------------------------------------------------------------------ */
 
 function FinalCta() {
   return (
-    <section className="relative text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28">
-        <SectionMarker n="04" label="Before you decide" />
+    <section className="on-dark relative bg-forest-gradient text-white">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-28 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <Reveal>
+          <h2 className="text-[32px] sm:text-[44px] font-semibold leading-[1.06] tracking-[-0.04em] max-w-xl">Run the numbers before you sign anything.</h2>
+          <p className="mt-5 text-white/70 max-w-lg leading-relaxed">
+            The typical college in our data has an average net price of {formatMoney(stats.medianNetPrice)} a year. See what yours costs, and what it
+            pays.
+          </p>
+        </Reveal>
+        <Reveal delay={0.05} className="lg:justify-self-end">
+          <a
+            href="#calculator"
+            className="group inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-[15px] font-semibold text-forest hover:bg-mint transition-colors"
+          >
+            Open the calculator
+            <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+          </a>
+          <p className="mt-5 text-sm text-white/55">
+            Questions? Email{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white">
+              {CONTACT_EMAIL}
+            </a>{" "}
+            or find us on TikTok at{" "}
+            <a
+              href={TIKTOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white"
+            >
+              {TIKTOK_HANDLE}
+            </a>
+            .
+          </p>
+        </Reveal>
       </div>
-      <div className="relative max-w-5xl mx-auto px-4 sm:px-8 pt-16 pb-28 sm:pt-20 sm:pb-36 text-center">
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.9, ease: EASE }}
-          className="font-display text-[clamp(2.6rem,7vw,6rem)] leading-[0.98] tracking-[-0.03em]"
-        >
-          Run the numbers <em className="text-mint">before</em> you sign anything.
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.9, delay: 0.2 }}
-          className="mt-6 text-white/60 max-w-xl mx-auto"
-        >
-          The typical school in our data has an average net price of {formatMoney(stats.medianNetPrice)} a year. See what yours costs, and what it pays.
-        </motion.p>
-        <motion.a
-          href={CALCULATOR}
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.98 }}
-          className="mt-10 inline-flex items-center gap-2 rounded-full bg-white text-forest px-8 py-4 text-base font-semibold hover:bg-mint transition-colors"
-        >
-          Back to the calculator
-          <ArrowUp size={18} />
-        </motion.a>
-        <p className="mt-10 text-sm text-white/55">
-          Questions? Email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-white underline underline-offset-4 decoration-white/30 hover:decoration-mint">
-            {CONTACT_EMAIL}
-          </a>{" "}
-          or follow{" "}
-          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="text-mint underline underline-offset-4 decoration-mint/40 hover:decoration-mint">
-            {TIKTOK_HANDLE}
-          </a>{" "}
-          on TikTok.
-        </p>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="border-t border-white/10" />
       </div>
     </section>
   );
@@ -396,13 +379,13 @@ function FinalCta() {
 
 export default function Landing() {
   return (
-    <div className="relative bg-page-gradient">
-      <LandingNav />
+    <div className="bg-canvas">
+      <SiteNav overlay cta="#calculator" />
       <main>
         <Hero />
-        <About />
-        <Statement />
+        <HowItWorks />
         <Spread />
+        <Sources />
         <FinalCta />
       </main>
       <Footer generatedAt={stats.generatedAt} showCredit={false} />
