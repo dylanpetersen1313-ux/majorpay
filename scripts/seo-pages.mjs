@@ -141,7 +141,7 @@ const cta = (text, href = "/#calculator") => `<div class="cta"><p>${text}</p><a 
 // Share button for the top of college and major pages. Phones get the
 // system share sheet; desktops copy the page's link. Script: SHARE_SCRIPT.
 const shareButton = () =>
-  `<button type="button" class="share-btn" data-share><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span aria-live="polite">Share</span></button>`;
+  `<button type="button" class="share-btn" data-share><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span aria-live="polite">Share link</span></button>`;
 
 const SHARE_SCRIPT = `<script>
 document.addEventListener("click", async (e) => {
@@ -157,7 +157,7 @@ document.addEventListener("click", async (e) => {
   const label = b.querySelector("span");
   label.textContent = "Link copied";
   b.classList.add("done");
-  setTimeout(() => { label.textContent = "Share"; b.classList.remove("done"); }, 2000);
+  setTimeout(() => { label.textContent = "Share link"; b.classList.remove("done"); }, 2000);
 });
 </script>`;
 

@@ -327,10 +327,12 @@ function ShareButton({ tabs, schoolsById }) {
     <button
       type="button"
       onClick={share}
-      className="flex shrink-0 items-center gap-1.5 self-center rounded-md px-2.5 py-1.5 text-sm font-medium text-ink-2 hover:text-ink hover:bg-canvas transition-colors"
+      className={`flex shrink-0 items-center gap-1.5 self-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+        copied ? "bg-green text-white" : "bg-forest text-white hover:bg-green"
+      }`}
     >
-      {copied ? <Check size={15} aria-hidden="true" className="text-green" /> : <Share2 size={15} aria-hidden="true" />}
-      <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
+      {copied ? <Check size={15} aria-hidden="true" /> : <Share2 size={15} aria-hidden="true" />}
+      <span aria-live="polite">{copied ? "Link copied" : "Share link"}</span>
     </button>
   );
 }
