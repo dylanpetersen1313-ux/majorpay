@@ -40,6 +40,8 @@ export default function Footer({ generatedAt, showCredit = true }) {
         </div>
         <nav className="md:col-span-2 flex flex-wrap gap-x-5 gap-y-2 pt-6 border-t border-white/10 text-white/70">
           <a href="/calculator/" className="hover:text-white">Calculator</a>
+          <a href="/colleges/" className="hover:text-white">Colleges</a>
+          <a href="/majors/" className="hover:text-white">Majors</a>
           <a href="/methodology.html" className="hover:text-white">Methodology</a>
           <a href="/terms.html" className="hover:text-white">Terms &amp; data disclaimer</a>
           <a href="/privacy.html" className="hover:text-white">Privacy</a>

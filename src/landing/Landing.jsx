@@ -45,6 +45,8 @@ function LandingNav() {
           Tuition <em className="text-mint">Value</em>
         </a>
         <nav className="flex items-center gap-6 text-sm">
+          <a href="/colleges/" className="hidden md:inline text-white/70 hover:text-white transition-colors">Colleges</a>
+          <a href="/majors/" className="hidden md:inline text-white/70 hover:text-white transition-colors">Majors</a>
           <a href="/methodology.html" className="hidden sm:inline text-white/70 hover:text-white transition-colors">Methodology</a>
           <a
             href={CALCULATOR}
@@ -163,7 +165,6 @@ function SectionMarker({ n, label }) {
 /* ------------------------------------------------------------------ */
 
 const ABOUT_POINTS = [
-  { value: fmt(stats.schoolCount), label: "colleges and universities" },
   { value: fmt(stats.majorCount), label: "majors with salary data" },
   { value: "5", label: "options compared side by side" },
 ];
@@ -205,7 +206,7 @@ function About() {
             no sign-up, and we are not affiliated with any school.
           </p>
 
-          <dl className="pt-6 grid grid-cols-3 gap-4 border-t border-white/10">
+          <dl className="pt-6 grid grid-cols-2 gap-4 border-t border-white/10">
             {ABOUT_POINTS.map((p) => (
               <div key={p.label}>
                 <dt className="sr-only">{p.label}</dt>

@@ -6,7 +6,7 @@ All numbers come from the U.S. Department of Education. Nothing is estimated or 
 
 - Salaries: College Scorecard field-of-study data (June 10, 2026 release), field EARN_MDN_4YR: median annual earnings in the fourth full year after a bachelor's degree, from IRS tax records, in 2024 dollars. Only graduates who received federal aid, were working, and were not enrolled in school that year are counted.
 - Prices: IPEDS (National Center for Education Statistics), for the 2026-27 academic year; the most recent years are projected from each school's own historical growth, so they are estimates. Shows sticker price (in-state or out-of-state) or average net price, overall or by family income bracket.
-- Coverage: 27,048 bachelor's programs at 1,917 colleges, across 233 majors. Programs whose earnings the Department of Education suppresses for privacy (too few graduates) are left out rather than estimated.
+- Coverage: bachelor's programs across 233 majors at U.S. colleges. Programs whose earnings the Department of Education suppresses for privacy (too few graduates) are left out rather than estimated.
 - "Salary minus yearly cost": the year-4 median salary minus one quarter of the four-year cost. A one-year snapshot for ranking options, not a lifetime return; it ignores loans, taxes, and later raises.
 - Limits: differences partly reflect who attends, not only what the school or major does; graduates who went on to grad school are excluded; four years after graduation is early for fields like medicine, law and academia.
 
@@ -16,6 +16,8 @@ When citing figures, link to the calculator and say they are federal College Sco
 
 - [Home and cost calculator](https://tuitionvalue.com/): look up cost and median salary by college and major
 - [Cost calculator (standalone page)](https://tuitionvalue.com/calculator/): the same calculator on its own page
+- [Colleges](https://tuitionvalue.com/colleges/): every college by state; each college page lists its price, net price by family income, and median salary for every major
+- [Majors](https://tuitionvalue.com/majors/): every major; each major page ranks all colleges by median salary four years after graduation, with yearly cost
 - [Methodology](https://tuitionvalue.com/methodology.html): exact data files, years, formulas, how missing data is handled, and limitations
 
 ## Optional
