@@ -256,31 +256,24 @@ const extLink = (href, text) => (
 const LEDGER = [
   {
     measure: "Salary",
-    kind: ["Reported federal data", "bg-green"],
+    kind: "Reported federal data",
     source: extLink(SCORECARD_URL, "College Scorecard"),
     body: "Median earnings of a college's graduates in one major, four years after graduating. Measured from IRS tax records, not surveys or school reports.",
   },
   {
     measure: "Price",
-    kind: ["Federal data, projected to 2026–27", "bg-cost"],
+    kind: "Federal data, projected to 2026–27",
     source: extLink(IPEDS_URL, "IPEDS"),
     body: "Sticker price and net price (what families paid after grants), by income. Federal price data is released with a delay, so we project each school's reported prices to 2026–27 using its own past increases.",
   },
   {
     measure: "Four-year cost",
-    kind: ["Our calculation", "bg-ink"],
+    kind: "Our calculation",
     source: "Same formula for every school",
-    body: "The yearly price you select, times four.",
   },
 ];
 
 
-const LIMITS = [
-  ["A few years behind", "Salaries are for 2017–19 graduates, measured in 2022–23, in 2024 dollars."],
-  ["Federal aid recipients only", "Graduates who never used federal aid aren't counted."],
-  ["Some numbers withheld", "Programs with too few graduates are hidden for privacy. We don't fill them in."],
-  ["Not cause and effect", "A high median reflects who enrolls as well as what the school does."],
-];
 
 function Methodology() {
   return (
@@ -302,16 +295,13 @@ function Methodology() {
 
           <Reveal className="mt-12">
             <dl className="border-t border-ink/80">
-              {LEDGER.map(({ measure, kind: [kindLabel, dot], source, body }) => (
-                <div key={measure} className="grid gap-2 lg:grid-cols-[13rem_1fr_12rem] lg:gap-10 py-6 border-b border-line">
+              {LEDGER.map(({ measure, kind, source, body }) => (
+                <div key={measure} className="grid gap-2 lg:grid-cols-[15rem_1fr_12rem] lg:gap-10 py-6 border-b border-line">
                   <dt>
                     <span className="block text-[17px] font-semibold tracking-[-0.015em] text-ink">{measure}</span>
-                    <span className="mt-1.5 inline-flex items-center gap-2 text-[12.5px] font-medium text-ink-2">
-                      <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
-                      {kindLabel}
-                    </span>
+                    <span className="mt-1 block text-[12.5px] font-medium text-muted">{kind}</span>
                   </dt>
-                  <dd className="text-ink-2 leading-relaxed text-[15.5px] max-w-[60ch]">{body}</dd>
+                  <dd className={`text-ink-2 leading-relaxed text-[15.5px] max-w-[60ch] ${body ? "" : "hidden lg:block"}`}>{body}</dd>
                   <dd className="text-[14px] text-muted lg:pt-0.5">{source}</dd>
                 </div>
               ))}
@@ -347,31 +337,6 @@ function Methodology() {
         </div>
       </section>
 
-      <section className="bg-canvas" aria-labelledby="limits-title">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
-          <Reveal>
-            <p className={eyebrow}>Limitations</p>
-            <h2 id="limits-title" className="mt-3 text-[24px] sm:text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink">
-              What the data can't tell you.
-            </h2>
-          </Reveal>
-          <Reveal className="mt-8">
-            <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
-              {LIMITS.map(([title, body]) => (
-                <div key={title} className="border-t border-line py-5">
-                  <dt className="font-semibold text-ink tracking-[-0.01em]">{title}</dt>
-                  <dd className="mt-1 text-[15px] text-ink-2 leading-relaxed">{body}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-          <Reveal className="mt-6 text-[15px]">
-            <a href="/methodology.html" className={textLink}>
-              Full methodology
-            </a>
-          </Reveal>
-        </div>
-      </section>
     </>
   );
 }

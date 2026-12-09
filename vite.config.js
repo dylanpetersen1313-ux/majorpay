@@ -90,7 +90,7 @@ function seoPages() {
       let pages = null
       server.middlewares.use((req, res, next) => {
         const path = (req.url ?? '').split('?')[0]
-        if (!/^\/(colleges|majors|states|rankings)(\/|$)/.test(path)) return next()
+        if (!/^\/(colleges|majors|states)(\/|$)/.test(path)) return next()
         pages ??= load()
         const html = pages.get(path.endsWith('/') ? path : path + '/')
         if (!html) return next()

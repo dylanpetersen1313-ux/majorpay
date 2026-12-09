@@ -8,7 +8,6 @@ const COLUMNS = [
       ["Cost calculator", "/calculator/"],
       ["Colleges", "/colleges/"],
       ["Majors", "/majors/"],
-      ["Rankings", "/rankings/"],
       ["Colleges by state", "/states/"],
     ],
   },

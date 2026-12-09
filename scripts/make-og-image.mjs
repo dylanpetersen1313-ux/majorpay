@@ -1,5 +1,5 @@
 // Makes public/og.png, the 1200x630 social preview used when a page has no
-// college photo (home page, majors, states, rankings). Renders a small HTML
+// college photo (home page, majors, states). Renders a small HTML
 // card with headless Google Chrome, so no extra npm packages are needed.
 //
 // Run with: node scripts/make-og-image.mjs

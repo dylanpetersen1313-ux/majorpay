@@ -62,7 +62,7 @@ export const ANALYTICS = `<script>window.va=window.va||function(){(window.vaq=wi
 export function siteNav() {
   return `<header class="wrap top">
 <a class="logo" href="/" aria-label="Tuition Value home"><b>Tuition</b><span>Value</span></a>
-<nav class="nav" aria-label="Main"><a href="/colleges/">Colleges</a><a class="wide" href="/majors/">Majors</a><a class="wide" href="/rankings/">Rankings</a><a class="wide" href="/methodology.html">Methodology</a><a class="nav-cta" href="/#calculator"><span class="long">Open calculator</span><span class="short">Calculator</span></a></nav>
+<nav class="nav" aria-label="Main"><a href="/colleges/">Colleges</a><a class="wide" href="/majors/">Majors</a><a class="wide" href="/methodology.html">Methodology</a><a class="nav-cta" href="/#calculator"><span class="long">Open calculator</span><span class="short">Calculator</span></a></nav>
 </header>`;
 }
 
@@ -75,7 +75,7 @@ export function siteFooter(generatedAt) {
 <div class="foot-grid">
 <div class="foot-about"><a class="logo" href="/"><b>Tuition</b><span>Value</span></a><p>What college costs and what it pays, school by school and major by major, from U.S. Department of Education data.</p></div>
 <div class="foot-cols">
-<div><p>Explore</p><ul><li><a href="/calculator/">Cost calculator</a></li><li><a href="/colleges/">Colleges</a></li><li><a href="/majors/">Majors</a></li><li><a href="/rankings/">Rankings</a></li><li><a href="/states/">Colleges by state</a></li></ul></div>
+<div><p>Explore</p><ul><li><a href="/calculator/">Cost calculator</a></li><li><a href="/colleges/">Colleges</a></li><li><a href="/majors/">Majors</a></li><li><a href="/states/">Colleges by state</a></li></ul></div>
 <div><p>About the data</p><ul><li><a href="/methodology.html">Methodology</a></li><li><a href="/terms.html">Terms &amp; data disclaimer</a></li><li><a href="/privacy.html">Privacy</a></li></ul></div>
 <div><p>Contact</p><ul><li><a href="mailto:tuitionvalue@gmail.com">tuitionvalue@gmail.com</a></li><li><a href="https://www.tiktok.com/@tuitionvalue" target="_blank" rel="noopener noreferrer">TikTok @tuitionvalue</a></li></ul></div>
 </div>
@@ -606,7 +606,7 @@ ${majorFaq.html}
 
 ${cta(`<strong>Compare ${esc(m.major)} at the schools you're considering.</strong> See the price for your family's income, side by side.`)}
 
-<p class="note" style="margin-top:24px">${hasCheapest(m.major) ? `<a href="${cheapestPath(m.major)}">Cheapest colleges for ${esc(m.major)}</a> · ` : ""}<a href="/rankings/highest-paying-majors/">Highest-paying majors</a> · <a href="/majors/">All ${majorList.length} majors</a></p>
+<p class="note" style="margin-top:24px">${hasCheapest(m.major) ? `<a href="${cheapestPath(m.major)}">Cheapest colleges for ${esc(m.major)}</a> · ` : ""}<a href="/majors/">All ${majorList.length} majors</a></p>
 `;
 
     const jsonLd = [
@@ -669,7 +669,7 @@ ${stats([
 </table></div>
 ${cheapFaq.html}
 ${cta(`<strong>Find your price.</strong> Net price depends on family income. Enter yours to compare these colleges for ${esc(m.major)}.`)}
-<p class="note" style="margin-top:24px"><a href="${path}">${esc(m.major)} salary by college</a> · <a href="/rankings/">All rankings</a></p>
+<p class="note" style="margin-top:24px"><a href="${path}">${esc(m.major)} salary by college</a></p>
 `,
         jsonLd: [
           breadcrumbLd([
@@ -867,143 +867,6 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
 </table></div>
 `,
       jsonLd: [breadcrumbLd([["Colleges", "/colleges/"], ["States", "/states/"]])],
-    })
-  );
-
-  // ----- rankings -----
-  const RANK_LIMIT = 100;
-  const rankingCrumbs = `<p class="crumbs"><a href="/rankings/">Rankings</a></p>`;
-
-  const valueList = byValue(schools).slice(0, RANK_LIMIT);
-  pages.set(
-    "/rankings/best-value-colleges/",
-    page({
-      path: "/rankings/best-value-colleges/",
-      title: "Best Value Colleges: Lowest Cost for What Graduates Earn | Tuition Value",
-      description: `The ${valueList.length} U.S. colleges where four years at the average net price costs the fewest years of graduate salary. Federal College Scorecard and IPEDS data.`,
-      generatedAt,
-      band: `${rankingCrumbs}
-<h1>Best value colleges</h1>
-<p class="lede">The ${valueList.length} colleges whose degree costs the fewest years of graduate pay: four years at the average net price, divided by the typical graduate's salary.</p>
-${shareButton()}`,
-      body: `
-<h2>Top ${valueList.length} nationally</h2>
-<p class="note">${VALUE_NOTE}</p>
-<div class="table compact"><table>${valueHead(true)}<tbody>${valueList.map((s, i) => valueRow(s, i, { showState: true })).join("")}</tbody></table></div>
-<p class="note" style="margin-top:14px">Best value by state: ${states.map((st) => `<a href="${statePath(st)}">${esc(st)}</a>`).join(" ")}</p>
-${cta("<strong>Your price may be lower.</strong> Net price depends on family income. Enter yours to compare up to five colleges.")}
-`,
-      jsonLd: [breadcrumbLd([["Rankings", "/rankings/"], ["Best value colleges", "/rankings/best-value-colleges/"]])],
-    })
-  );
-
-  const cheapList = schools
-    .filter((s) => info.get(s.id).net > 0 && info.get(s.id).pay != null)
-    .sort((a, b) => info.get(a.id).net - info.get(b.id).net)
-    .slice(0, RANK_LIMIT);
-  pages.set(
-    "/rankings/lowest-net-price-colleges/",
-    page({
-      path: "/rankings/lowest-net-price-colleges/",
-      title: "Lowest Net Price Colleges in the U.S. | Tuition Value",
-      description: `The ${cheapList.length} U.S. colleges with the lowest average net price after grants and scholarships, with what their graduates earn. Federal IPEDS and College Scorecard data.`,
-      generatedAt,
-      band: `${rankingCrumbs}
-<h1>Lowest net price colleges</h1>
-<p class="lede">The ${cheapList.length} colleges with the lowest average price after grants and scholarships, with what their graduates earn.</p>
-${shareButton()}`,
-      body: `
-<h2>Top ${cheapList.length} nationally</h2>
-<p class="note">Net price is the average paid by students on financial aid. Typical salary is the middle of the college's majors, four years after graduation. Colleges reporting a net price of $0 or less are left out.</p>
-<div class="table compact"><table>
-<thead><tr><th><span class="sr-only">Rank</span></th><th>College</th><th class="st">State</th><th class="n">Net price per year</th><th class="n">Typical salary, year 4</th></tr></thead>
-<tbody>${cheapList
-        .map((s, i) => {
-          const v = info.get(s.id);
-          return `<tr><td class="rank">${i + 1}</td><td><a href="${schoolPath(s)}">${esc(s.name)}</a></td><td class="st muted">${esc(s.state)}</td><td class="n">${money(
-            v.net
-          )}</td><td class="n">${money(v.pay)}</td></tr>`;
-        })
-        .join("")}</tbody>
-</table></div>
-${cta("<strong>Find your own price.</strong> Enter your family income to see what these colleges would cost you.")}
-`,
-      jsonLd: [breadcrumbLd([["Rankings", "/rankings/"], ["Lowest net price colleges", "/rankings/lowest-net-price-colleges/"]])],
-    })
-  );
-
-  const majorPay = majorList
-    .map((m) => {
-      const rows = schoolsByMajor.get(m.major);
-      return { m, rows, med: rows.length ? median(rows.map((r) => r.pay)) : null, top: rows[0] };
-    })
-    .filter((x) => x.med != null)
-    .sort((a, b) => b.med - a.med);
-  const majorRankFaq = faq([
-    [
-      "What is the highest-paying college major?",
-      `${majorPay[0].m.major}, with a median salary of ${money(majorPay[0].med)} four years after graduation at the middle college offering it (${majorPay[0].rows.length} colleges in the federal data).`,
-    ],
-    [
-      "What is the lowest-paying college major?",
-      `${majorPay.at(-1).m.major}, with a median salary of ${money(majorPay.at(-1).med)} four years after graduation at the middle college offering it.`,
-    ],
-  ]);
-  pages.set(
-    "/rankings/highest-paying-majors/",
-    page({
-      path: "/rankings/highest-paying-majors/",
-      title: "Highest-Paying College Majors (Salary 4 Years Out) | Tuition Value",
-      description: `All ${majorPay.length} college majors ranked by median salary four years after graduation, with the top-paying college for each. Federal College Scorecard data.`,
-      generatedAt,
-      band: `${rankingCrumbs}
-<h1>Highest-paying majors</h1>
-<p class="lede">${majorPay.length} majors ranked by what graduates earn four years after a bachelor's degree, at the middle college offering each.</p>
-${shareButton()}`,
-      body: `
-<h2>Every major, ranked by salary</h2>
-<p class="note">Middle salary is the median across colleges offering the major, so one college's numbers can't set the ranking. Majors offered at fewer than five colleges are left out.</p>
-<div class="table compact"><table>
-<thead><tr><th><span class="sr-only">Rank</span></th><th>Major</th><th class="n st">Colleges</th><th class="n">Middle salary, year 4</th><th class="st">Top-paying college</th></tr></thead>
-<tbody>${majorPay
-        .map(
-          ({ m, rows, med, top }, i) =>
-            `<tr><td class="rank">${i + 1}</td><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n st">${num(rows.length)}</td><td class="n">${money(
-              med
-            )}</td><td class="st"><a href="${schoolPath(top.s)}">${esc(top.s.name)}</a> <span class="muted">${money(top.pay)}</span></td></tr>`
-        )
-        .join("")}</tbody>
-</table></div>
-${majorRankFaq.html}
-${cta("<strong>Same major, different college, different pay.</strong> Compare what a major pays at the colleges you're considering.")}
-`,
-      jsonLd: [breadcrumbLd([["Rankings", "/rankings/"], ["Highest-paying majors", "/rankings/highest-paying-majors/"]]), majorRankFaq.ld],
-    })
-  );
-
-  const cheapestMajors = majorList.filter((m) => hasCheapest(m.major)).sort((a, b) => a.major.localeCompare(b.major));
-  pages.set(
-    "/rankings/",
-    page({
-      path: "/rankings/",
-      title: "College Rankings by Cost, Salary and Value | Tuition Value",
-      description: "College rankings built only from federal data: best value colleges, lowest net price, highest-paying majors, and the cheapest colleges for each major.",
-      generatedAt,
-      band: `<p class="eyebrow">Rankings</p>
-<h1>College rankings</h1>
-<p class="lede">Built only from federal price and salary data. No surveys, no reputation scores.</p>`,
-      body: `
-<h2>National rankings</h2>
-<ul class="links rank-links">
-<li><a href="/rankings/best-value-colleges/">Best value colleges</a> <span class="muted">Fewest years of pay to cover four years of net price</span></li>
-<li><a href="/rankings/lowest-net-price-colleges/">Lowest net price colleges</a> <span class="muted">Lowest average price after aid</span></li>
-<li><a href="/rankings/highest-paying-majors/">Highest-paying majors</a> <span class="muted">Every major by salary four years out</span></li>
-<li><a href="/states/">Best value by state</a> <span class="muted">Every college in each state, compared</span></li>
-</ul>
-<h2>Cheapest colleges by major</h2>
-<ul class="links">${cheapestMajors.map((m) => `<li><a href="${cheapestPath(m.major)}">${esc(m.major)}</a></li>`).join("")}</ul>
-`,
-      jsonLd: [breadcrumbLd([["Rankings", "/rankings/"]])],
     })
   );
 
