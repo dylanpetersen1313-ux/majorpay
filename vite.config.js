@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
-import { renderSite, renderSitemap } from './scripts/seo-pages.mjs'
+import { renderSite, renderSitemap, STATES, statePagePath } from './scripts/seo-pages.mjs'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
@@ -23,41 +23,37 @@ function landingStats() {
 
   function compute() {
     const d = JSON.parse(readFileSync(dataFile, 'utf8'))
-
-    // Same major, different school: how far apart the salaries land.
-    const spreadMajor = 'Computer Science'
-    const cs = []
-    let programCount = 0
     const netPrices = []
+    for (const s of d.schools) if (s.tuition?.netPriceAvg != null) netPrices.push(s.tuition.netPriceAvg)
+
+    // Per-state figures for the home page map, computed the same way as the
+    // state pages: median of each college's average net price, and median of
+    // each college's typical salary (the middle of its majors, year 4).
+    const byState = new Map()
     for (const s of d.schools) {
-      programCount += s.programs.length
-      if (s.tuition?.netPriceAvg != null) netPrices.push(s.tuition.netPriceAvg)
-      for (const p of s.programs) if (p.major === spreadMajor && p.earnings4yr != null) cs.push(p.earnings4yr)
+      if (!byState.has(s.state)) byState.set(s.state, [])
+      byState.get(s.state).push(s)
     }
+    const states = [...byState].map(([st, list]) => {
+      const nets = list.map((s) => s.tuition?.netPriceAvg).filter((n) => n != null)
+      const pays = list
+        .map((s) => s.programs.filter((p) => p.earnings4yr != null).map((p) => p.earnings4yr))
+        .filter((xs) => xs.length)
+        .map(median)
+      return {
+        code: st,
+        name: STATES[st] ?? st,
+        path: statePagePath(st),
+        colleges: list.length,
+        net: nets.length ? Math.round(median(nets)) : null,
+        pay: pays.length ? Math.round(median(pays)) : null,
+      }
+    })
 
     return {
       generatedAt: d.generatedAt,
-      schoolCount: d.schoolCount,
-      majorCount: d.majorCount,
-      programCount,
       medianNetPrice: Math.round(median(netPrices)),
-      spread: {
-        major: spreadMajor,
-        schools: cs.length,
-        min: Math.min(...cs),
-        max: Math.max(...cs),
-        median: Math.round(median(cs)),
-        // Histogram of every school's median salary for the major, $10k bins.
-        bins: (() => {
-          const size = 10000
-          const lo = Math.floor(Math.min(...cs) / size) * size
-          const hi = Math.ceil((Math.max(...cs) + 1) / size) * size
-          const out = []
-          for (let x = lo; x < hi; x += size) out.push({ from: x, to: x + size, count: 0 })
-          for (const v of cs) out[Math.floor((v - lo) / size)].count++
-          return out
-        })(),
-      },
+      states,
     }
   }
 

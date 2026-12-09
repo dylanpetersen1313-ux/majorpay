@@ -9,7 +9,7 @@
 
 export const SITE = "https://tuitionvalue.com";
 
-const STATES = {
+export const STATES = {
   AK: "Alaska", AL: "Alabama", AR: "Arkansas", AZ: "Arizona", CA: "California", CO: "Colorado", CT: "Connecticut",
   DC: "District of Columbia", DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", IA: "Iowa", ID: "Idaho",
   IL: "Illinois", IN: "Indiana", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", MA: "Massachusetts", MD: "Maryland",
@@ -38,6 +38,9 @@ const slugify = (s) =>
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+// Path of a state's page, e.g. /states/new-york/. Also used by the home page map.
+export const statePagePath = (st) => `/states/${slugify(STATES[st] ?? st)}/`;
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -332,7 +335,7 @@ export function renderSite(data, images = {}) {
   }
   for (const list of byState.values()) list.sort((a, b) => a.name.localeCompare(b.name));
   const stateName = (st) => STATES[st] ?? st;
-  const statePath = (st) => `/states/${slugify(stateName(st))}/`;
+  const statePath = statePagePath;
   const states = [...byState.keys()].sort((a, b) => stateName(a).localeCompare(stateName(b)));
 
   // Per-college summary numbers used by the state and ranking pages.
