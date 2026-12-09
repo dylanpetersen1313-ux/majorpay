@@ -722,3 +722,75 @@ td a:hover {
     transition: none;
   }
 }
+
+/* "Updated ... · Source ..." line under page titles */
+.updated {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.5);
+}
+.updated a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+}
+.updated a:hover {
+  color: #fff;
+}
+
+/* Common questions */
+.faq {
+  max-width: 760px;
+  border-top: 1px solid var(--line);
+}
+.faq > div {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.faq h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.faq p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Rankings hub: one link per line with a short description */
+.links.rank-links {
+  display: block;
+  columns: auto;
+}
+.links.rank-links li {
+  padding: 6px 0;
+}
+.state .state-more {
+  margin-top: 10px;
+}
+@media (max-width: 600px) {
+  .table.compact table {
+    font-size: 13px;
+  }
+  .table.compact th,
+  .table.compact td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .table.compact td.rank,
+  .table.compact th:first-child {
+    padding-left: 10px;
+    padding-right: 2px;
+  }
+  .table.compact th:last-child,
+  .table.compact td:last-child {
+    padding-right: 10px;
+  }
+}
+/* Long names like "Aerospace/Space Engineering" may break so numbers stay on screen */
+.table td a {
+  overflow-wrap: anywhere;
+}

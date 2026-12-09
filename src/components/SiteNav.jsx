@@ -12,6 +12,7 @@ export function Logo({ className = "" }) {
 const LINKS = [
   { href: "/colleges/", label: "Colleges" },
   { href: "/majors/", label: "Majors" },
+  { href: "/rankings/", label: "Rankings" },
   { href: "/methodology.html", label: "Methodology" },
 ];
 
