@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
-import { renderSite, renderSitemap, STATES, statePagePath } from './scripts/seo-pages.mjs'
+import { renderSite, renderSitemap } from './scripts/seo-pages.mjs'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
@@ -26,34 +26,9 @@ function landingStats() {
     const netPrices = []
     for (const s of d.schools) if (s.tuition?.netPriceAvg != null) netPrices.push(s.tuition.netPriceAvg)
 
-    // Per-state figures for the home page map, computed the same way as the
-    // state pages: median of each college's average net price, and median of
-    // each college's typical salary (the middle of its majors, year 4).
-    const byState = new Map()
-    for (const s of d.schools) {
-      if (!byState.has(s.state)) byState.set(s.state, [])
-      byState.get(s.state).push(s)
-    }
-    const states = [...byState].map(([st, list]) => {
-      const nets = list.map((s) => s.tuition?.netPriceAvg).filter((n) => n != null)
-      const pays = list
-        .map((s) => s.programs.filter((p) => p.earnings4yr != null).map((p) => p.earnings4yr))
-        .filter((xs) => xs.length)
-        .map(median)
-      return {
-        code: st,
-        name: STATES[st] ?? st,
-        path: statePagePath(st),
-        colleges: list.length,
-        net: nets.length ? Math.round(median(nets)) : null,
-        pay: pays.length ? Math.round(median(pays)) : null,
-      }
-    })
-
     return {
       generatedAt: d.generatedAt,
       medianNetPrice: Math.round(median(netPrices)),
-      states,
     }
   }
 

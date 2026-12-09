@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import stats from "virtual:landing-stats";
@@ -54,6 +53,13 @@ function Hero() {
               See what a degree costs at a U.S. college and what graduates of that program earn four years later. Compare up to five options side
               by side.
             </p>
+            <a
+              href="/colleges/"
+              className="group mt-7 inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-[15px] font-semibold text-white hover:bg-white/10 hover:border-white/50 transition-colors"
+            >
+              Browse all colleges
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+            </a>
             <p className="mt-5 text-sm text-white/50">Free. No sign-up. U.S. Department of Education data.</p>
           </motion.div>
         </div>
@@ -178,38 +184,6 @@ function Methodology() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Map: price and pay by state                                          */
-/* ------------------------------------------------------------------ */
-
-// The state outlines are ~40 KB, so the map loads separately from the calculator.
-const StateMap = lazy(() => import("./StateMap"));
-
-function StatesMap() {
-  return (
-    <section className="bg-paper border-b border-line" aria-labelledby="map-title">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <Reveal className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-14 lg:items-end">
-          <div>
-            <p className={eyebrow}>By state</p>
-            <h2 id="map-title" className={`mt-3 ${sectionTitle} max-w-md`}>
-              What college costs, and pays, where you live.
-            </h2>
-          </div>
-          <p className="text-ink-2 leading-relaxed max-w-xl">
-            The same federal data, summarized for every state. Switch between price and salary, then open a state to compare its colleges.
-          </p>
-        </Reveal>
-        <Reveal className="mt-12">
-          <Suspense fallback={<div className="aspect-[959/593] lg:ml-[33%] rounded-lg bg-canvas" aria-hidden="true" />}>
-            <StateMap states={stats.states} />
-          </Suspense>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Closing band                                                         */
 /* ------------------------------------------------------------------ */
 
@@ -266,7 +240,6 @@ export default function Landing() {
           <Hero />
           <Methodology />
         </SalaryDataProvider>
-        <StatesMap />
         <FinalCta />
       </main>
       <Footer generatedAt={stats.generatedAt} showCredit={false} />

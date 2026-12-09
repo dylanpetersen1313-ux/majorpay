@@ -1,4 +1,4 @@
-// U.S. state outlines for the home page map, 959 x 593 viewBox.
+// U.S. state outlines for the map on /colleges/, 959 x 593 viewBox.
 // Alaska and Hawaii are insets; D.C. is a circle.
 
 export const MAP_VIEWBOX = "0 0 959 593";

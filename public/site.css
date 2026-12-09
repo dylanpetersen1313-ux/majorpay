@@ -786,3 +786,134 @@ td a:hover {
 .table td a {
   overflow-wrap: anywhere;
 }
+
+/* ---------- state map on /colleges/ ---------- */
+.map {
+  display: grid;
+  gap: 20px 56px;
+  margin: 8px 0 36px;
+}
+@media (min-width: 900px) {
+  .map {
+    grid-template-columns: 1fr 2fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .map-controls { grid-column: 1; grid-row: 1; }
+  .map-fig { grid-column: 2; grid-row: 1 / span 2; }
+  .map-readout { grid-column: 1; grid-row: 2; min-height: 180px; }
+}
+.seg {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.seg button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--forest);
+  color: #fff;
+}
+.map-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 34ch;
+}
+.map-fig {
+  margin: 0;
+}
+.map-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.map-states a {
+  cursor: pointer;
+  outline: none;
+}
+.map-states path,
+.map-states circle,
+.map-states rect {
+  transition: fill 0.3s;
+}
+.map-legend p {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.map-legend ol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.map-legend li span {
+  display: block;
+  height: 10px;
+  margin-bottom: 6px;
+  border-radius: 2px;
+}
+.map-readout {
+  border-top: 1px solid var(--ink);
+  padding-top: 18px;
+}
+.map-hint {
+  margin: 0;
+  color: var(--ink-2);
+}
+.map-hint .narrow { display: none; }
+@media (max-width: 899px) {
+  .map-hint .wide { display: none; }
+  .map-hint .narrow { display: inline; }
+}
+.map-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.map-readout dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  margin: 14px 0 0;
+}
+.map-readout dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.map-readout dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.map-readout dd.dim {
+  color: var(--ink-2);
+}
+.map-go {
+  display: inline-block;
+  margin-top: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}

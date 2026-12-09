@@ -7,6 +7,8 @@
 // vite.config.js writes them out after the build. Styles live in
 // public/site.css, shared with the methodology, terms and privacy pages.
 
+import { MAP_VIEWBOX, DC_CIRCLE, INSET_LINES, STATE_PATHS } from "./us-state-paths.mjs";
+
 export const SITE = "https://tuitionvalue.com";
 
 export const STATES = {
@@ -39,7 +41,7 @@ const slugify = (s) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-// Path of a state's page, e.g. /states/new-york/. Also used by the home page map.
+// Path of a state's page, e.g. /states/new-york/.
 export const statePagePath = (st) => `/states/${slugify(STATES[st] ?? st)}/`;
 
 const median = (xs) => {
@@ -254,6 +256,136 @@ function photo(s, img) {
 <figcaption>${isArea ? `Pictured: ${esc(img.place)}, where the college is located. ` : ""}Photo: <a href="${esc(
     img.page
   )}" rel="noopener" target="_blank">${esc(who)}</a>, ${license}, via Wikimedia Commons</figcaption></figure>`;
+}
+
+// ---------- state map for /colleges/ ----------
+// Drawn into the page at build time, so the state links work without
+// JavaScript. A small script adds the hover readout and the price/salary toggle.
+
+const MAP_RAMP = ["#dcefe3", "#a6d8b9", "#6cb88c", "#2f8a5e", "#135a3c"]; // one green, light = low
+const MAP_TERRITORIES = [
+  ["PR", 902, 438],
+  ["VI", 902, 478],
+  ["MP", 902, 518],
+];
+const MAP_METRICS = {
+  net: ["Net price", "Net price per year", "Median of each college's average net price after grants and scholarships."],
+  pay: ["Typical salary", "Typical salary", "Median of each college's typical salary: the middle of its majors, four years after graduation."],
+};
+const kMoney = (n) => `$${Math.round(n / 1000)}K`;
+
+function stateMap(rows) {
+  const scale = {};
+  for (const key of Object.keys(MAP_METRICS)) {
+    const v = rows.map((r) => r[key]).filter((x) => x != null).sort((a, b) => a - b);
+    const breaks = [1, 2, 3, 4].map((k) => v[Math.floor((k / 5) * v.length)]);
+    const step = (x) => (x == null ? -1 : breaks.filter((b) => x >= b).length);
+    scale[key] = {
+      step,
+      fill: (x) => (step(x) < 0 ? "#e4e0d7" : MAP_RAMP[step(x)]),
+      legend: MAP_RAMP.map((color, i) => [color, i === 0 ? v[0] : breaks[i - 1], i === 4 ? v.at(-1) : breaks[i]]),
+    };
+  }
+  const byCode = new Map(rows.map((r) => [r.code, r]));
+  const fills = (r) =>
+    `fill="${scale.net.fill(r.net)}" data-fill-net="${scale.net.fill(r.net)}" data-fill-pay="${scale.pay.fill(r.pay)}"`;
+  const link = (code, inner) => {
+    const r = byCode.get(code);
+    if (!r) return "";
+    const label = `${r.name}: net price ${r.net != null ? money(r.net) : "n/a"}, typical salary ${r.pay != null ? money(r.pay) : "n/a"}. Open the ${r.name} page.`;
+    return `<a href="${r.path}" data-st="${code}" data-name="${esc(r.name)}" data-net="${r.net ?? ""}" data-pay="${r.pay ?? ""}" data-n="${r.colleges}" aria-label="${esc(label)}">${inner(r)}</a>`;
+  };
+
+  const shapes = Object.entries(STATE_PATHS)
+    .map(([code, d]) => link(code, (r) => `<path d="${d}" ${fills(r)}/>`))
+    .join("");
+  const dc = link("DC", (r) => `<circle cx="${DC_CIRCLE.cx}" cy="${DC_CIRCLE.cy}" r="${DC_CIRCLE.r + 2}" ${fills(r)} stroke-width="1.5"/>`);
+  const territories = MAP_TERRITORIES.map(([code, x, y]) =>
+    link(code, (r) => {
+      const ink = (key) => (scale[key].step(r[key]) >= 3 ? "#ffffff" : "#17201b");
+      return `<rect x="${x}" y="${y}" width="30" height="30" rx="4" ${fills(r)}/><text x="${x + 15}" y="${y + 19.5}" text-anchor="middle" font-size="12" font-weight="600" stroke="none" fill="${ink("net")}" data-ink-net="${ink("net")}" data-ink-pay="${ink("pay")}">${code}</text>`;
+    })
+  ).join("");
+
+  const legends = Object.entries(MAP_METRICS)
+    .map(
+      ([key, [, long]]) => `<div class="map-legend" data-legend="${key}"${key === "net" ? "" : " hidden"}>
+<p>${long}, median by state</p>
+<ol>${scale[key].legend.map(([color, from, to]) => `<li><span style="background:${color}"></span>${kMoney(from)}–${kMoney(to)}</li>`).join("")}</ol>
+</div>`
+    )
+    .join("");
+
+  return `<section class="map" data-hide-on-search aria-label="Map of colleges by state">
+<div class="map-controls">
+<div class="seg" role="group" aria-label="Color the map by">${Object.entries(MAP_METRICS)
+    .map(([key, [short]]) => `<button type="button" data-metric="${key}" aria-pressed="${key === "net"}">${short}</button>`)
+    .join("")}</div>
+${Object.entries(MAP_METRICS)
+  .map(([key, [, , note]]) => `<p class="map-note" data-note="${key}"${key === "net" ? "" : " hidden"}>${note}</p>`)
+  .join("")}
+</div>
+<figure class="map-fig">
+<svg viewBox="${MAP_VIEWBOX}" role="group" aria-label="U.S. states. Select a state to see its colleges.">
+<g class="map-states" stroke="#ffffff" stroke-width="1" stroke-linejoin="round">${shapes}${dc}${territories}</g>
+<path d="${INSET_LINES}" fill="none" stroke="#cfcabe" stroke-width="1.5" aria-hidden="true"/>
+<path class="map-hl" d="" fill="none" stroke="#17201b" stroke-width="2" stroke-linejoin="round" pointer-events="none" aria-hidden="true"/>
+</svg>
+<figcaption>${legends}</figcaption>
+</figure>
+<div class="map-readout" aria-live="polite"><p class="map-hint"><span class="wide">Hover over a state to see its numbers. Click it to see its colleges.</span><span class="narrow">Tap a state to see its colleges.</span></p></div>
+</section>
+<script>
+(() => {
+  const map = document.currentScript.previousElementSibling;
+  const readout = map.querySelector(".map-readout");
+  const outline = map.querySelector(".map-hl");
+  const hint = readout.innerHTML;
+  const fmt = (v) => (v ? "$" + Number(v).toLocaleString("en-US") : "n/a");
+  let metric = "net";
+  let current = null;
+  function show(a) {
+    if (a === current) return;
+    if (current) { current.firstElementChild.removeAttribute("stroke"); current.firstElementChild.removeAttribute("stroke-width"); }
+    current = a;
+    outline.setAttribute("d", "");
+    if (!a) { readout.innerHTML = hint; return; }
+    const shape = a.firstElementChild;
+    // States: an outline drawn on top of the whole map. D.C. and territories sit apart, so outline them in place.
+    if (shape.tagName === "path") outline.setAttribute("d", shape.getAttribute("d"));
+    else { shape.setAttribute("stroke", "#17201b"); shape.setAttribute("stroke-width", "2"); }
+    const n = Number(a.dataset.n);
+    readout.innerHTML = "";
+    const title = document.createElement("p"); title.className = "map-name"; title.textContent = a.dataset.name;
+    const dl = document.createElement("dl");
+    for (const [key, label] of [["net", "Net price per year"], ["pay", "Typical salary"]]) {
+      const div = document.createElement("div");
+      const dt = document.createElement("dt"); dt.textContent = label;
+      const dd = document.createElement("dd"); dd.textContent = fmt(a.dataset[key]); if (key !== metric) dd.className = "dim";
+      div.append(dt, dd); dl.append(div);
+    }
+    const go = document.createElement("a"); go.href = a.getAttribute("href"); go.className = "map-go";
+    go.textContent = "Compare all " + n + (n === 1 ? " college" : " colleges") + " →";
+    readout.append(title, dl, go);
+  }
+  map.querySelectorAll(".map-states a").forEach((a) => {
+    a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(a); });
+    a.addEventListener("focus", () => show(a));
+  });
+  map.querySelector(".map-states").addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") show(null); });
+  map.querySelectorAll("[data-metric]").forEach((b) =>
+    b.addEventListener("click", () => {
+      metric = b.dataset.metric;
+      map.querySelectorAll("[data-metric]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      map.querySelectorAll("[data-fill-net]").forEach((el) => el.setAttribute("fill", el.getAttribute("data-fill-" + metric)));
+      map.querySelectorAll("[data-ink-net]").forEach((el) => el.setAttribute("fill", el.getAttribute("data-ink-" + metric)));
+      map.querySelectorAll("[data-legend]").forEach((el) => (el.hidden = el.dataset.legend !== metric));
+      map.querySelectorAll("[data-note]").forEach((el) => (el.hidden = el.dataset.note !== metric));
+      if (current) show(current);
+    })
+  );
+})();
+</script>`;
 }
 
 // ---------- the site ----------
@@ -699,6 +831,21 @@ ${cta(`<strong>Find your price.</strong> Net price depends on family income. Ent
 <p class="lede">Every college with federal salary data, by state. Each page shows the price and the median salary for every major.</p>`,
       body: `
 ${searchBox({ label: "Search colleges", placeholder: "Search by college, city or state", noun: "college" })}
+${stateMap(
+  states.map((st) => {
+    const list = byState.get(st);
+    const nets = list.map((s) => info.get(s.id).net).filter((n) => n != null);
+    const pays = list.map((s) => info.get(s.id).pay).filter((n) => n != null);
+    return {
+      code: st,
+      name: stateName(st),
+      path: statePath(st),
+      colleges: list.length,
+      net: nets.length ? Math.round(median(nets)) : null,
+      pay: pays.length ? Math.round(median(pays)) : null,
+    };
+  })
+)}
 <nav class="jump" aria-label="Jump to a state" data-hide-on-search>${states.map((st) => `<a href="#${st.toLowerCase()}">${esc(st)}</a>`).join("")}</nav>
 ${states
   .map(
@@ -725,7 +872,7 @@ ${states
 <h1>Majors</h1>
 <p class="lede">${majorList.length} majors offered at five or more colleges. Each page ranks every college by what its graduates earn four years out.</p>`,
       body: `
-${searchBox({ label: "Search majors", placeholder: "Search majors, like nursing or computer", noun: "major" })}
+${searchBox({ label: "Search majors", placeholder: "Search majors", noun: "major" })}
 ${sortControl("name")}
 <div class="table" data-group><table>
 <thead><tr><th>Major</th><th class="n st">Colleges</th><th class="n">Middle salary, year 4</th></tr></thead>
