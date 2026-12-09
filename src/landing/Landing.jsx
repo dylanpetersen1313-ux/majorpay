@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import stats from "virtual:landing-stats";
 import SiteNav from "../components/SiteNav";
 import Footer from "../components/Footer";
 import { CalculatorCard, CalculatorSkeleton } from "../components/Calculator";
-import { SalaryDataProvider, useSalaryDataStatus } from "../lib/SalaryDataContext";
+import { SalaryDataProvider, useSalaryData, useSalaryDataStatus } from "../lib/SalaryDataContext";
+import SearchSelect from "../components/SearchSelect";
 import { formatMoney } from "../lib/format";
 import { CONTACT_EMAIL, TIKTOK_HANDLE, TIKTOK_URL } from "../lib/contact";
 
@@ -68,12 +69,10 @@ function Hero() {
           transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
           className="max-w-6xl mx-auto -mt-24 sm:-mt-28 relative"
         >
-          <SalaryDataProvider>
-            <CalculatorLoader />
-          </SalaryDataProvider>
+          <CalculatorLoader />
           <a
             href="#data"
-            className="group mt-5 inline-flex items-center gap-2 rounded-lg border border-line-strong bg-paper px-4 py-2.5 text-[15px] font-semibold text-forest hover:border-forest/40 hover:bg-canvas-2 transition-colors"
+            className="pulse-attn group mt-5 inline-flex items-center gap-2 rounded-lg border border-line-strong bg-paper px-4 py-2.5 text-[15px] font-semibold text-forest hover:border-forest/40 hover:bg-canvas-2 transition-colors"
           >
             About the data
             <ArrowDown size={16} className="transition-transform group-hover:translate-y-0.5" />
@@ -88,28 +87,55 @@ function Hero() {
 /* Chart: same major, very different pay                               */
 /* ------------------------------------------------------------------ */
 
+// Salary spread for one major across colleges: low / median / high plus a
+// histogram in $10k bins. Same rules as the build-time version in vite.config.js.
+function spreadFor(schools, major) {
+  const rows = [];
+  for (const s of schools)
+    for (const p of s.programs) if (p.major === major && p.earnings4yr != null) rows.push({ pay: p.earnings4yr, name: s.name });
+  if (!rows.length) return null;
+  rows.sort((a, b) => a.pay - b.pay);
+  const pays = rows.map((r) => r.pay);
+  const m = Math.floor(pays.length / 2);
+  const median = Math.round(pays.length % 2 ? pays[m] : (pays[m - 1] + pays[m]) / 2);
+  const size = 10000;
+  const lo = Math.floor(pays[0] / size) * size;
+  const hi = Math.ceil((pays.at(-1) + 1) / size) * size;
+  const bins = [];
+  for (let x = lo; x < hi; x += size) bins.push({ from: x, to: x + size, count: 0 });
+  for (const v of pays) bins[Math.floor((v - lo) / size)].count++;
+  return { major, schools: rows.length, min: pays[0], max: pays.at(-1), median, minName: rows[0].name, maxName: rows.at(-1).name, bins };
+}
+
+// Round axis steps so small and large majors both get readable gridlines.
+const niceStep = (max, steps, most) => steps.find((s) => Math.ceil(max / s) <= most) ?? steps.at(-1);
+
 function SalaryHistogram({ spread }) {
   const { bins, median, major, schools } = spread;
   const lo = bins[0].from;
   const hi = bins[bins.length - 1].to;
   const pos = (x) => ((x - lo) / (hi - lo)) * 100;
   const maxCount = Math.max(...bins.map((b) => b.count));
-  const yMax = Math.ceil(maxCount / 25) * 25;
-  const gridlines = [yMax / 3, (2 * yMax) / 3, yMax].map(Math.round);
+  const yStep = niceStep(maxCount, [1, 2, 5, 10, 20, 25, 50, 100], 4);
+  const yMax = Math.ceil(maxCount / yStep) * yStep;
+  const gridlines = [];
+  for (let g = yStep; g <= yMax; g += yStep) gridlines.push(g);
+  const xStep = niceStep(hi - lo, [10000, 20000, 25000, 50000, 100000], 6);
   const ticks = [];
-  for (let x = Math.ceil(lo / 50000) * 50000; x <= hi; x += 50000) ticks.push(x);
+  for (let x = Math.ceil(lo / xStep) * xStep; x <= hi; x += xStep) ticks.push(x);
   const [hover, setHover] = useState(null);
+  const medianRight = pos(median) > 50;
 
   return (
     <figure>
       <figcaption>
         <p className="text-[15px] font-semibold text-ink">{major}: median salary four years after graduation, by college</p>
         <p className="mt-1 text-sm text-muted">
-          Each bar counts the colleges whose graduates' median falls in a $10,000 range. {fmt(schools)} colleges.
+          Each bar counts the colleges whose graduates' median falls in a $10,000 range. {fmt(schools)} {schools === 1 ? "college" : "colleges"}.
         </p>
       </figcaption>
 
-      <div className="mt-8 grid grid-cols-[2rem_1fr] gap-2">
+      <div className="mt-12 grid grid-cols-[2rem_1fr] gap-2">
         {/* y-axis labels */}
         <div className="relative h-56 sm:h-64 text-[11px] text-muted tabular" aria-hidden="true">
           {gridlines.map((g) => (
@@ -128,7 +154,11 @@ function SalaryHistogram({ spread }) {
 
             {/* median marker */}
             <div className="absolute top-0 bottom-0 border-l border-ink/50 pointer-events-none" style={{ left: `${pos(median)}%` }} aria-hidden="true">
-              <span className="absolute top-0 left-2 whitespace-nowrap text-xs font-medium text-ink bg-paper/90 pr-1">Median {formatMoney(median)}</span>
+              <span
+                className={`absolute -top-6 whitespace-nowrap text-xs font-medium text-ink ${medianRight ? "right-1" : "left-1"}`}
+              >
+                Median {formatMoney(median)}
+              </span>
             </div>
 
             <div className="absolute inset-0 grid items-end" style={{ gridTemplateColumns: `repeat(${bins.length}, minmax(0, 1fr))` }}>
@@ -136,7 +166,7 @@ function SalaryHistogram({ spread }) {
                 <div key={b.from} className="relative h-full flex items-end justify-center px-px" onMouseEnter={() => setHover(i)}>
                   {b.count > 0 && (
                     <div
-                      className={`w-full max-w-[24px] rounded-t-[4px] transition-colors ${hover === i ? "bg-forest" : "bg-green"}`}
+                      className={`w-full max-w-[24px] rounded-t-[4px] transition-[height,background-color] duration-300 ${hover === i ? "bg-forest" : "bg-green"}`}
                       style={{ height: `max(3px, ${(b.count / yMax) * 100}%)` }}
                     />
                   )}
@@ -144,7 +174,7 @@ function SalaryHistogram({ spread }) {
               ))}
             </div>
 
-            {hover != null && (
+            {hover != null && bins[hover] && (
               <div
                 className="absolute z-10 -translate-x-1/2 pointer-events-none rounded-md bg-ink text-white px-2.5 py-1.5 text-xs shadow-lg whitespace-nowrap"
                 style={{
@@ -201,11 +231,18 @@ function SalaryHistogram({ spread }) {
 }
 
 function Spread() {
-  const { spread } = stats;
+  const data = useSalaryData();
+  const [major, setMajor] = useState(stats.spread.major);
+  // Until the full data file arrives, show the build-time numbers for the default major.
+  const spread = useMemo(() => (data ? spreadFor(data.schools, major) : null) ?? { ...stats.spread, minName: null, maxName: null }, [data, major]);
+  const majorOptions = useMemo(
+    () => (data ? [...data.topMajors].map((m) => m.major).sort((a, b) => a.localeCompare(b)).map((m) => ({ id: m, label: m })) : []),
+    [data]
+  );
   const figures = [
-    ["Lowest college", spread.min],
-    ["Median college", spread.median],
-    ["Highest college", spread.max],
+    ["Lowest", spread.min, spread.minName],
+    ["Median", spread.median, null],
+    ["Highest", spread.max, spread.maxName],
   ];
   return (
     <section className="bg-paper border-y border-line">
@@ -216,15 +253,32 @@ function Spread() {
             <h2 className={`mt-3 ${sectionTitle} max-w-md`}>Same major. Very different paychecks.</h2>
             <p className="mt-5 text-ink-2 leading-relaxed max-w-md">
               Four years after graduating, {spread.major} graduates' median pay ranges from {formatMoney(spread.min)} to {formatMoney(spread.max)}{" "}
-              depending on the college. What you pay to get there varies just as much.
+              depending on the college.
             </p>
+            <div className="mt-6 max-w-sm">
+              <label htmlFor="spread-major" className="block text-[13px] font-medium text-ink-2 mb-1.5">
+                Try another major
+              </label>
+              <SearchSelect
+                id="spread-major"
+                options={majorOptions}
+                value={major}
+                onSelect={setMajor}
+                placeholder={data ? "Search majors" : "Loading majors…"}
+                disabled={!data}
+              />
+            </div>
           </Reveal>
           <Reveal delay={0.05}>
-            <dl className="grid grid-cols-3 border-y border-line divide-x divide-line">
-              {figures.map(([name, value]) => (
+            <dl className="grid grid-cols-3 border-y border-line divide-x divide-line" aria-live="polite">
+              {figures.map(([name, value, who]) => (
                 <div key={name} className="py-5 px-3 sm:px-5 first:pl-0">
-                  <dt className="text-xs sm:text-[13px] text-muted">{name}</dt>
-                  <dd className="mt-1.5 text-[19px] sm:text-[28px] font-semibold tracking-[-0.03em] text-ink">{formatMoney(value)}</dd>
+                  <dt className="text-xs sm:text-[13px] text-muted">
+                    {name}
+                    <span className="hidden sm:inline"> college</span>
+                  </dt>
+                  <dd className="mt-1.5 text-[19px] sm:text-[28px] font-semibold tracking-[-0.03em] text-ink tabular">{formatMoney(value)}</dd>
+                  {who && <dd className="mt-1 text-xs sm:text-[13px] text-ink-2 leading-snug">{who}</dd>}
                 </div>
               ))}
             </dl>
@@ -266,11 +320,6 @@ const LEDGER = [
     source: extLink(IPEDS_URL, "IPEDS"),
     body: "Sticker price and net price (what families paid after grants), by income. Federal price data is released with a delay, so we project each school's reported prices to 2026–27 using its own past increases.",
   },
-  {
-    measure: "Four-year cost",
-    kind: "Our calculation",
-    source: "Same formula for every school",
-  },
 ];
 
 
@@ -301,7 +350,7 @@ function Methodology() {
                     <span className="block text-[17px] font-semibold tracking-[-0.015em] text-ink">{measure}</span>
                     <span className="mt-1 block text-[12.5px] font-medium text-muted">{kind}</span>
                   </dt>
-                  <dd className={`text-ink-2 leading-relaxed text-[15.5px] max-w-[60ch] ${body ? "" : "hidden lg:block"}`}>{body}</dd>
+                  <dd className="text-ink-2 leading-relaxed text-[15.5px] max-w-[60ch]">{body}</dd>
                   <dd className="text-[14px] text-muted lg:pt-0.5">{source}</dd>
                 </div>
               ))}
@@ -394,9 +443,11 @@ export default function Landing() {
     <div className="bg-canvas">
       <SiteNav overlay cta="#calculator" />
       <main>
-        <Hero />
-        <Methodology />
-        <Spread />
+        <SalaryDataProvider>
+          <Hero />
+          <Methodology />
+          <Spread />
+        </SalaryDataProvider>
         <FinalCta />
       </main>
       <Footer generatedAt={stats.generatedAt} showCredit={false} />

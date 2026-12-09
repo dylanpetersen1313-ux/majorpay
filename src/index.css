@@ -108,3 +108,27 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* "About the data" button: a slow glow to draw the eye. Still for reduced motion. */
+@keyframes data-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(27, 122, 79, 0.5);
+    border-color: var(--color-green);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(27, 122, 79, 0);
+    border-color: var(--color-line-strong);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(27, 122, 79, 0);
+    border-color: var(--color-line-strong);
+  }
+}
+.pulse-attn {
+  animation: data-pulse 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-attn {
+    animation: none;
+  }
+}
