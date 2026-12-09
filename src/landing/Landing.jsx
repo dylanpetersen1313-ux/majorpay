@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import stats from "virtual:landing-stats";
 import SiteNav from "../components/SiteNav";
 import Footer from "../components/Footer";
@@ -71,52 +71,16 @@ function Hero() {
           <SalaryDataProvider>
             <CalculatorLoader />
           </SalaryDataProvider>
+          <a
+            href="#data"
+            className="group mt-5 inline-flex items-center gap-2 rounded-lg border border-line-strong bg-paper px-4 py-2.5 text-[15px] font-semibold text-forest hover:border-forest/40 hover:bg-canvas-2 transition-colors"
+          >
+            About the data
+            <ArrowDown size={16} className="transition-transform group-hover:translate-y-0.5" />
+          </a>
         </motion.div>
       </section>
     </>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* How it works                                                         */
-/* ------------------------------------------------------------------ */
-
-const STEPS = [
-  ["Choose a college and a major", "Search any of the colleges in the federal data, then pick from the majors that school reports salaries for."],
-  [
-    "Add what changes the price",
-    "Residency and family income turn the sticker price into an estimate of what families like yours actually paid after grants and scholarships.",
-  ],
-  ["Compare up to five", "Add other schools or majors and see salary, yearly cost, and total cost lined up in one table."],
-];
-
-function HowItWorks() {
-  return (
-    <section className="bg-canvas">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32 grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
-        <Reveal>
-          <p className={eyebrow}>How it works</p>
-          <h2 className={`mt-3 ${sectionTitle} max-w-md`}>A college decision, priced out in a minute.</h2>
-          <p className="mt-5 text-ink-2 leading-relaxed max-w-md">
-            Tuition Value puts two federal numbers side by side: what a school costs, and what its graduates in a given major earn. It covers{" "}
-            {fmt(stats.majorCount)} majors.
-          </p>
-        </Reveal>
-        <Reveal delay={0.05}>
-          <ol className="border-t border-line">
-            {STEPS.map(([title, body], i) => (
-              <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-2 py-6 border-b border-line">
-                <span className="text-sm font-medium text-muted tabular pt-0.5">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink">{title}</h3>
-                  <p className="mt-1.5 text-ink-2 leading-relaxed">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
-      </div>
-    </section>
   );
 }
 
@@ -282,282 +246,129 @@ function Spread() {
 const SCORECARD_URL = "https://collegescorecard.ed.gov/data/";
 const IPEDS_URL = "https://nces.ed.gov/ipeds/";
 
-// How much each figure can be trusted, said plainly next to it.
-const KIND = {
-  reported: { label: "Reported federal data", dot: "bg-green" },
-  estimate: { label: "Our estimate, from federal data", dot: "bg-cost" },
-  calculated: { label: "Our calculation", dot: "bg-ink" },
-  excluded: { label: "Not applied yet", dot: "border border-muted bg-transparent" },
-};
-
 const extLink = (href, text) => (
   <a href={href} target="_blank" rel="noopener noreferrer" className={textLink}>
     {text}
   </a>
 );
 
+// Each figure, where it comes from, and how much of it is ours.
 const LEDGER = [
   {
     measure: "Salary",
-    kind: "reported",
-    source: <>U.S. Department of Education, {extLink(SCORECARD_URL, "College Scorecard")}</>,
-    body: (
-      <>
-        Median annual earnings of a school's bachelor's graduates in one specific major, measured in the fourth year after they finished. The
-        Department of Education matches graduates to IRS tax records, so the figure is not self-reported and not supplied by the college. It
-        counts graduates who received federal financial aid and who were working and not enrolled in school that year. The median is the
-        middle graduate, so a handful of very high earners can't pull it up.
-      </>
-    ),
+    kind: ["Reported federal data", "bg-green"],
+    source: extLink(SCORECARD_URL, "College Scorecard"),
+    body: "Median earnings of a college's graduates in one major, four years after graduating. Measured from IRS tax records, not surveys or school reports.",
   },
   {
-    measure: "Sticker and net price",
-    kind: "reported",
-    source: <>National Center for Education Statistics, {extLink(IPEDS_URL, "IPEDS")}</>,
-    body: (
-      <>
-        IPEDS is the survey every college that takes part in federal student aid programs is required to complete, using the same definitions
-        for every school. It supplies the published price (tuition, fees, room and board, in-state and out-of-state) and the net price: what
-        full-time first-year students on financial aid paid after grants and scholarships, overall and by family income bracket.
-      </>
-    ),
+    measure: "Price",
+    kind: ["Federal data, projected to 2026–27", "bg-cost"],
+    source: extLink(IPEDS_URL, "IPEDS"),
+    body: "Sticker price and net price (what families paid after grants), by income. Federal price data is released with a delay, so we project each school's reported prices to 2026–27 using its own past increases.",
   },
   {
-    measure: "Prices for 2026–27",
-    kind: "estimate",
-    source: "Projected from each school's IPEDS history",
-    body: (
-      <>
-        Federal price data is published with a lag, so the newest year isn't out yet. We project each school's prices forward using that
-        school's own historical rate of increase in IPEDS. These are estimates, and the calculator notes it under every result.
-      </>
-    ),
-  },
-  {
-    measure: "Four-year cost and salary minus yearly cost",
-    kind: "calculated",
+    measure: "Four-year cost",
+    kind: ["Our calculation", "bg-ink"],
     source: "Same formula for every school",
-    body: (
-      <>
-        Four-year cost is the yearly price you select times four. The comparison figure subtracts one year's share of that cost from the
-        year-four salary. If you choose out-of-state at a public college with an income bracket, we add the school's out-of-state premium,
-        because the income-based figures describe in-state students.
-      </>
-    ),
-  },
-  {
-    measure: "Taxes",
-    kind: "excluded",
-    source: "Salaries are shown before tax",
-    body: (
-      <>
-        Federal, state and payroll taxes take a real share of a paycheck, and state income tax varies widely: some states have none. Two
-        identical salaries can leave graduates with different take-home pay. The calculator does not estimate taxes yet, so read every salary as
-        gross income.
-      </>
-    ),
-  },
-  {
-    measure: "Local cost of living",
-    kind: "excluded",
-    source: "Salaries are not adjusted for location",
-    body: (
-      <>
-        $80,000 covers rent, food and transportation more comfortably in some cities than in others. The Scorecard records where graduates
-        studied, not where they now live and work, and we don't adjust for local prices. If you expect to live somewhere expensive, the same
-        salary will stretch less.
-      </>
-    ),
+    body: "The yearly price you select, times four.",
   },
 ];
 
-function KindLabel({ kind }) {
-  const k = KIND[kind];
-  return (
-    <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-ink-2">
-      <span aria-hidden="true" className={`size-2 rounded-full ${k.dot}`} />
-      {k.label}
-    </span>
-  );
-}
-
-const GOOGLE_POINTS = [
-  [
-    "Different numbers measure different things",
-    "One salary figure may describe all alumni, another only recent graduates, another a single survey year. Some include bonuses or graduate degrees and some don't. Two numbers built on different definitions can't be compared directly.",
-  ],
-  [
-    "Many figures are old or rest on small samples",
-    "A salary quoted in an article or a profile may be several years old, or come from a few hundred people who chose to answer a survey. People who reply aren't always typical of everyone who graduated.",
-  ],
-  [
-    "An average isn't what a typical graduate earns",
-    "A few very high earners can lift an average well above what most graduates make. A school's own figure may also cover only graduates who responded or who found full-time work.",
-  ],
-  [
-    "Gross pay isn't spending power",
-    "A headline salary says nothing about taxes or about what things cost where the graduate lives. That's true of our salaries too, which is why we say so above rather than leaving it out.",
-  ],
-  [
-    "Mismatched numbers lead to wrong conclusions",
-    "Put one school's recent self-reported average next to another's older all-alumni median and the gap between them may say more about the data than about the schools.",
-  ],
-];
 
 const LIMITS = [
-  [
-    "The data is a few years behind",
-    "The salaries describe students who finished in 2017–18 and 2018–19, with earnings measured in 2022 and 2023 and adjusted to 2024 dollars. Job markets change.",
-  ],
-  [
-    "Only federal aid recipients are counted",
-    "Graduates who never received federal aid aren't in the earnings data. At colleges where few students use it, the median describes a smaller group.",
-  ],
-  [
-    "Graduate students drop out of the data",
-    "Anyone enrolled in school in the measurement year is excluded, which affects majors where many go on to medical, law or doctoral programs.",
-  ],
-  [
-    "Some numbers are withheld",
-    "The government suppresses earnings for programs with too few graduates, to protect privacy. We leave those out rather than estimate them.",
-  ],
-  [
-    "Year four is early",
-    "Some careers start slow and grow quickly, others level off. A single snapshot can understate or overstate a field's long-run pay.",
-  ],
-  [
-    "Correlation, not cause",
-    "Graduates differ in preparation, family resources and goals before they enroll. A high median doesn't mean a school produced it.",
-  ],
+  ["A few years behind", "Salaries are for 2017–19 graduates, measured in 2022–23, in 2024 dollars."],
+  ["Federal aid recipients only", "Graduates who never used federal aid aren't counted."],
+  ["Some numbers withheld", "Programs with too few graduates are hidden for privacy. We don't fill them in."],
+  ["Not cause and effect", "A high median reflects who enrolls as well as what the school does."],
 ];
 
 function Methodology() {
   return (
     <>
-      <section className="bg-canvas" aria-labelledby="methodology-title">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-24 sm:pt-32 pb-20 sm:pb-24">
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:items-end">
-            <Reveal>
+      <section id="data" className="bg-canvas scroll-mt-16" aria-labelledby="methodology-title">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-20 sm:pt-28 pb-20 sm:pb-24">
+          <Reveal className="grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:items-end">
+            <div>
               <p className={eyebrow}>Our data and methodology</p>
               <h2 id="methodology-title" className={`mt-3 ${sectionTitle} max-w-md`}>
-                Where these numbers come from, and what we do with them.
+                Where the numbers come from.
               </h2>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <p className="text-ink-2 leading-relaxed max-w-xl">
-                Every salary and price in the calculator comes from two federal datasets that use the same definitions for every college. We then
-                apply one formula to all of them. Below is exactly which source supports which number, which figures are our own estimates, and
-                what the calculator doesn't account for yet.
-              </p>
-            </Reveal>
-          </div>
-
-          <Reveal className="mt-14">
-            <div className="hidden lg:grid grid-cols-[13rem_1fr_15rem] gap-10 pb-3 text-[12.5px] font-medium text-muted">
-              <span>Figure</span>
-              <span>What it is</span>
-              <span>Source</span>
             </div>
+            <p className="text-ink-2 leading-relaxed max-w-xl">
+              Two U.S. Department of Education datasets, with the same definitions for every college, and the same arithmetic applied to all of
+              them.
+            </p>
+          </Reveal>
+
+          <Reveal className="mt-12">
             <dl className="border-t border-ink/80">
-              {LEDGER.map((row) => (
-                <div key={row.measure} className="grid gap-3 lg:grid-cols-[13rem_1fr_15rem] lg:gap-10 py-7 border-b border-line">
+              {LEDGER.map(({ measure, kind: [kindLabel, dot], source, body }) => (
+                <div key={measure} className="grid gap-2 lg:grid-cols-[13rem_1fr_12rem] lg:gap-10 py-6 border-b border-line">
                   <dt>
-                    <span className="block text-[17px] font-semibold tracking-[-0.015em] text-ink">{row.measure}</span>
-                    <span className="mt-2 block">
-                      <KindLabel kind={row.kind} />
+                    <span className="block text-[17px] font-semibold tracking-[-0.015em] text-ink">{measure}</span>
+                    <span className="mt-1.5 inline-flex items-center gap-2 text-[12.5px] font-medium text-ink-2">
+                      <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
+                      {kindLabel}
                     </span>
                   </dt>
-                  <dd className="text-ink-2 leading-relaxed text-[15.5px] max-w-[62ch]">{row.body}</dd>
-                  <dd className="text-[14px] text-muted leading-relaxed lg:pt-0.5">{row.source}</dd>
+                  <dd className="text-ink-2 leading-relaxed text-[15.5px] max-w-[60ch]">{body}</dd>
+                  <dd className="text-[14px] text-muted lg:pt-0.5">{source}</dd>
                 </div>
               ))}
             </dl>
-          </Reveal>
-
-          <Reveal className="mt-16">
-            <p className="text-[13px] font-medium text-muted">The comparison, written out</p>
-            <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-[20px] sm:text-[26px] font-semibold tracking-[-0.025em] text-ink">
-              <span className="text-green">Salary in year four</span>
-              <span className="text-muted font-normal">−</span>
-              <span>
-                <span className="text-cost">Four-year cost</span> <span className="text-muted font-normal">÷ 4</span>
-              </span>
-              <span className="text-muted font-normal">=</span>
-              <span>Salary minus yearly cost</span>
-            </div>
-            <p className="mt-4 text-[15px] text-ink-2 leading-relaxed max-w-2xl">
-              It's a one-year snapshot for ranking options against each other, not a lifetime return. It leaves out loan interest, raises after
-              year four, taxes and the income you give up while in school, so it works best for comparing schools and majors, not for predicting
-              your own finances.
-            </p>
           </Reveal>
         </div>
       </section>
 
       <section className="on-dark relative bg-forest-gradient text-white" aria-labelledby="google-title">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28 grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24 grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
           <Reveal>
-            <p className="text-sm font-medium text-mint">Why not just search for it?</p>
-            <h2 id="google-title" className="mt-3 text-[28px] sm:text-[36px] font-semibold leading-[1.1] tracking-[-0.03em] max-w-md">
-              A salary figure is only useful next to one measured the same way.
+            <h2 id="google-title" className="text-[28px] sm:text-[36px] font-semibold leading-[1.1] tracking-[-0.03em] max-w-md">
+              Why not just Google it?
             </h2>
-            <p className="mt-5 text-white/70 leading-relaxed max-w-md">
-              Search for a college's graduate salary and you'll find figures from many places: news stories, salary websites, school pages,
-              surveys. Any of them can be accurate for what it measures. The trouble starts when you compare them.
-            </p>
           </Reveal>
-          <Reveal delay={0.05}>
-            <ol className="border-t border-white/15">
-              {GOOGLE_POINTS.map(([title, body], i) => (
-                <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-2 py-6 border-b border-white/10">
-                  <span className="text-sm font-medium text-white/40 tabular pt-0.5">{String(i + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{title}</h3>
-                    <p className="mt-1.5 text-white/70 leading-relaxed text-[15.5px]">{body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-8 text-white/85 leading-relaxed text-[15.5px] max-w-xl">
-              Here, every salary is the same federal measure, taken the same number of years after graduation, for every school and major. Every
-              price comes from the same federal survey, and the same arithmetic produces every result. That consistency is what makes a side-by-side
-              comparison meaningful.
+          <Reveal delay={0.05} className="space-y-5 text-[16px] leading-relaxed text-white/70 max-w-[62ch]">
+            <p>
+              Search a school's cost and you usually get its sticker price, often for a different year than the next school you look up. Sticker
+              price is what almost nobody on aid pays. What a family actually pays depends on income, and that net price is rarely easy to find
+              school by school.
+            </p>
+            <p>
+              Search "average salary for [major] at [school]" and you get numbers from self-reported salary sites, school marketing pages and
+              articles, each measured differently: different years after graduation, different definitions of "graduate," often no sample size at
+              all. Two of those numbers can't be fairly compared.
+            </p>
+            <p className="text-white">
+              Here, every salary is the same federal tax-record measure, four years out, for every school and major. Every cost is the same IPEDS
+              price data, and when you give an income it's the net price families in that bracket actually paid. The math is identical for every
+              result, so you're comparing like with like.
             </p>
           </Reveal>
         </div>
       </section>
 
-      <section className="bg-paper border-b border-line" aria-labelledby="limits-title">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:items-end">
-            <Reveal>
-              <p className={eyebrow}>Limitations</p>
-              <h2 id="limits-title" className={`mt-3 ${sectionTitle} max-w-md`}>
-                What the data can't tell you.
-              </h2>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <p className="text-ink-2 leading-relaxed max-w-xl">
-                Government data is consistent, but it isn't complete. These are the gaps worth knowing before you lean on any single number.
-              </p>
-            </Reveal>
-          </div>
-          <Reveal className="mt-12">
-            <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="bg-canvas" aria-labelledby="limits-title">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
+          <Reveal>
+            <p className={eyebrow}>Limitations</p>
+            <h2 id="limits-title" className="mt-3 text-[24px] sm:text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink">
+              What the data can't tell you.
+            </h2>
+          </Reveal>
+          <Reveal className="mt-8">
+            <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
               {LIMITS.map(([title, body]) => (
-                <div key={title} className="border-t border-line py-6">
+                <div key={title} className="border-t border-line py-5">
                   <dt className="font-semibold text-ink tracking-[-0.01em]">{title}</dt>
-                  <dd className="mt-1.5 text-[15px] text-ink-2 leading-relaxed">{body}</dd>
+                  <dd className="mt-1 text-[15px] text-ink-2 leading-relaxed">{body}</dd>
                 </div>
               ))}
             </dl>
           </Reveal>
-          <Reveal className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-[15px]">
+          <Reveal className="mt-6 text-[15px]">
             <a href="/methodology.html" className={textLink}>
-              Full methodology, files and field names
+              Full methodology
             </a>
-            {extLink(SCORECARD_URL, "College Scorecard data")}
-            {extLink(IPEDS_URL, "IPEDS data")}
           </Reveal>
         </div>
       </section>
@@ -620,7 +431,6 @@ export default function Landing() {
       <main>
         <Hero />
         <Methodology />
-        <HowItWorks />
         <Spread />
         <FinalCta />
       </main>

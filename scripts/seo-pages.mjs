@@ -403,11 +403,10 @@ export function renderSite(data, images = {}) {
 
     const majorRows = programs
       .map((p) => {
-        const left = annual != null ? p.earnings4yr - annual : null;
         return `<tr><td>${majorLink(p.major)}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(
           2,
           Math.round((p.earnings4yr / maxPay) * 120)
-        )}px"></span></td><td class="n">${money(p.earnings4yr)}</td>${annual != null ? `<td class="n">${money(left)}</td>` : ""}</tr>`;
+        )}px"></span></td><td class="n">${money(p.earnings4yr)}</td></tr>`;
       })
       .join("");
 
@@ -466,11 +465,9 @@ ${figures.length ? stats(figures) : ""}
 ${
   programs.length
     ? `<h2>Salary by major</h2>
-<p class="note">Median annual earnings four years after graduation${
-        annual != null ? `. "Salary minus yearly cost" subtracts the ${t?.netPriceAvg != null ? "average net price" : "yearly price"} (${money(annual)}).` : "."
-      }</p>
+<p class="note">Median annual earnings four years after graduation.</p>
 <div class="table"><table>
-<thead><tr><th>Major</th><th class="barcell"></th><th class="n">Salary, year 4</th>${annual != null ? `<th class="n">Salary minus yearly cost</th>` : ""}</tr></thead>
+<thead><tr><th>Major</th><th class="barcell"></th><th class="n">Salary, year 4</th></tr></thead>
 <tbody>${majorRows}</tbody>
 </table></div>`
     : ""

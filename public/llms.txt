@@ -7,7 +7,6 @@ All numbers come from the U.S. Department of Education. Nothing is estimated or 
 - Salaries: College Scorecard field-of-study data (June 10, 2026 release), field EARN_MDN_4YR: median annual earnings in the fourth full year after a bachelor's degree, from IRS tax records, in 2024 dollars. Only graduates who received federal aid, were working, and were not enrolled in school that year are counted.
 - Prices: IPEDS (National Center for Education Statistics), for the 2026-27 academic year; the most recent years are projected from each school's own historical growth, so they are estimates. Shows sticker price (in-state or out-of-state) or average net price, overall or by family income bracket.
 - Coverage: bachelor's programs across 233 majors at U.S. colleges. Programs whose earnings the Department of Education suppresses for privacy (too few graduates) are left out rather than estimated.
-- "Salary minus yearly cost": the year-4 median salary minus one quarter of the four-year cost. A one-year snapshot for ranking options, not a lifetime return; it ignores loans, taxes, and later raises.
 - Limits: differences partly reflect who attends, not only what the school or major does; graduates who went on to grad school are excluded; four years after graduation is early for fields like medicine, law and academia.
 
 When citing figures, link to the calculator and say they are federal College Scorecard and IPEDS data. This is general information, not financial or admissions advice.

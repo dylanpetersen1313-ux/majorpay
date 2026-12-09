@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { Plus, X, ChevronDown, Share2, Check } from "lucide-react";
 import { useSalaryData } from "../lib/SalaryDataContext";
 import { formatMoney } from "../lib/format";
-import { INCOME_BRACKETS, INCOME_BRACKET_LABELS, getAnnualCost, getFourYearCost, getRoi, outOfStatePremium } from "../lib/cost";
+import { INCOME_BRACKETS, INCOME_BRACKET_LABELS, getAnnualCost, getFourYearCost, outOfStatePremium } from "../lib/cost";
 import SearchSelect from "./SearchSelect";
 
 // Shown before anything is picked, so the empty card doesn't read as "no data".
@@ -21,8 +21,7 @@ function computeTabResult(tab, schoolsById) {
   const salary = program?.earnings4yr ?? null;
   const annualCost = school ? getAnnualCost(school, tab) : null;
   const fourYearCost = school ? getFourYearCost(school, tab) : null;
-  const roi = getRoi(salary, fourYearCost);
-  return { school, salary, annualCost, fourYearCost, roi };
+  return { school, salary, annualCost, fourYearCost };
 }
 
 // Says in plain words which price the annual cost is, since it changes with the inputs.
@@ -203,14 +202,13 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
             {[
               ["Annual tuition", school ? formatMoney(result.annualCost) ?? "n/a" : null],
               ["Total tuition", school ? formatMoney(result.fourYearCost) ?? "n/a" : null, "4 years"],
-              ["Salary minus yearly cost", ready ? formatMoney(result.roi) ?? "n/a" : null, null, true],
-            ].map(([name, value, hint, accent]) => (
+            ].map(([name, value, hint]) => (
               <div key={name} className="flex items-baseline justify-between gap-4 py-3">
                 <dt className="text-sm text-ink-2">
                   {name}
                   {hint && <span className="text-muted"> · {hint}</span>}
                 </dt>
-                <dd className={`text-lg font-semibold tabular tracking-[-0.01em] ${accent && ready && result.roi != null ? "text-green" : "text-ink"}`}>{value ?? <Blank />}</dd>
+                <dd className="text-lg font-semibold tabular tracking-[-0.01em] text-ink">{value ?? <Blank />}</dd>
               </div>
             ))}
           </dl>
@@ -228,15 +226,6 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
             </p>
           )}
           {school && !school.tuition && <p>We don't have cost data for this school.</p>}
-          {ready && result.roi != null && (
-            <p>
-              Salary minus yearly cost is a one-year snapshot for comparing options, not a lifetime return.{" "}
-              <a href="/methodology.html" className="underline underline-offset-2 decoration-line-strong hover:text-ink hover:decoration-ink">
-                How it's calculated
-              </a>
-              .
-            </p>
-          )}
         </div>
       </div>
     </div>
@@ -344,7 +333,6 @@ function ShareButton({ tabs, schoolsById }) {
 function ComparisonTable({ tabs, schoolsById }) {
   const rows = tabs.map((tab) => ({ tab, ...computeTabResult(tab, schoolsById) }));
   const cell = (v) => formatMoney(v) ?? <span className="text-ink/30">n/a</span>;
-  const best = Math.max(...rows.map((r) => r.roi ?? -Infinity));
   const th = "px-4 py-3 font-medium whitespace-nowrap";
 
   return (
@@ -358,25 +346,23 @@ function ComparisonTable({ tabs, schoolsById }) {
               <th className={`${th} text-right`}>Salary, yr 4</th>
               <th className={`${th} text-right`}>Annual tuition</th>
               <th className={`${th} text-right`}>Total tuition</th>
-              <th className={`${th} text-right`}>Salary minus yearly cost</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ tab, school, salary, annualCost, fourYearCost, roi }) => (
+            {rows.map(({ tab, school, salary, annualCost, fourYearCost }) => (
               <tr key={tab.id} className="border-b border-line last:border-0 hover:bg-canvas/50 transition-colors">
                 <td className="px-4 py-3 font-medium text-ink max-w-[13rem] truncate">{school?.name ?? "n/a"}</td>
                 <td className="px-4 py-3 text-ink-2 max-w-[12rem] truncate">{tab.major ?? "n/a"}</td>
                 <td className="px-4 py-3 text-right tabular">{cell(salary)}</td>
                 <td className="px-4 py-3 text-right tabular">{cell(annualCost)}</td>
                 <td className="px-4 py-3 text-right tabular">{cell(fourYearCost)}</td>
-                <td className={`px-4 py-3 text-right tabular font-semibold ${roi != null && roi === best ? "text-green" : "text-ink"}`}>{cell(roi)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="px-4 py-3 border-t border-line text-xs text-muted">
-        Last column: the year-4 salary minus a quarter of total tuition (4 years). Highest in green. A rough payoff check, not a forecast.{" "}
+        Salary is the median four years after graduation. Total tuition is the annual price times four.{" "}
         <a href="/methodology.html" className="underline underline-offset-2 decoration-line-strong hover:text-ink hover:decoration-ink">
           How it's calculated
         </a>

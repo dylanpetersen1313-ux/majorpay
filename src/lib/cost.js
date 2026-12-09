@@ -34,10 +34,3 @@ export function getFourYearCost(school, opts) {
   const annual = getAnnualCost(school, opts);
   return annual == null ? null : annual * 4;
 }
-
-// Net yearly value: what's left of the salary after "paying off" the degree
-// evenly over 4 years. Simple and easy to compare across options.
-export function getRoi(salary, fourYearCost) {
-  if (salary == null || fourYearCost == null) return null;
-  return salary - fourYearCost / 4;
-}
