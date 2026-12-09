@@ -50,6 +50,15 @@ const median = (xs) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
+// Linear-interpolated percentile, q in [0, 1].
+const quantile = (xs, q) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const i = (s.length - 1) * q;
+  const lo = Math.floor(i);
+  return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
+};
+const kDollars = (n) => (n === 0 ? "$0" : `$${Math.round(n / 1000)}K`);
+
 // Same rule as the calculator with nothing picked (src/lib/cost.js getAnnualCost).
 const typicalAnnualCost = (t) => (t ? t.netPriceAvg ?? t.inStateSticker ?? t.outOfStateSticker ?? null : null);
 const yearLabel = (y) => (y && /^\d\d-\d\d$/.test(y) ? `20${y.slice(0, 2)}–${y.slice(3)}` : "2026–27");
@@ -861,6 +870,23 @@ ${states
   );
 
   const majorsAlpha = [...majorList].sort((a, b) => a.major.localeCompare(b.major));
+  // Salary range bars on /majors/: 10th to 90th percentile of each college's
+  // median salary for the major, on one shared scale.
+  const majorRange = new Map(
+    majorList.map((m) => {
+      const pays = schoolsByMajor.get(m.major).map((r) => r.pay);
+      return [m.major, { n: pays.length, p10: quantile(pays, 0.1), p90: quantile(pays, 0.9), mid: median(pays) }];
+    })
+  );
+  const RNG_STEP = 25000;
+  const rngLo = Math.floor(Math.min(...[...majorRange.values()].map((r) => r.p10)) / RNG_STEP) * RNG_STEP;
+  const rngHi = Math.ceil(Math.max(...[...majorRange.values()].map((r) => r.p90)) / RNG_STEP) * RNG_STEP;
+  const rngTicks = [];
+  for (let t = rngLo; t <= rngHi; t += RNG_STEP) rngTicks.push(t);
+  const rngGrid = `${((RNG_STEP / (rngHi - rngLo)) * 100).toFixed(4)}%`;
+  const rngAxis = `<span class="rng-axis" aria-hidden="true">${rngTicks
+    .map((t, i) => (i % 2 === 0 || rngTicks.length <= 5 ? `<span style="left:${(((t - rngLo) / (rngHi - rngLo)) * 100).toFixed(2)}%">${kDollars(t)}</span>` : ""))
+    .join("")}</span>`;
   pages.set(
     "/majors/",
     page({
@@ -874,12 +900,15 @@ ${states
       body: `
 ${searchBox({ label: "Search majors", placeholder: "Search majors", noun: "major" })}
 ${sortControl("name")}
-<div class="table" data-group><table>
-<thead><tr><th>Major</th><th class="n st">Colleges</th><th class="n">Middle salary, year 4</th></tr></thead>
+<p class="rng-key" aria-hidden="true"><span class="rng-swatch"><span class="rng-bar" style="left:0;width:100%"></span><span class="rng-dot" style="left:50%"></span></span>Bar: what graduates earn across most colleges offering the major (10th to 90th percentile). Dot: the middle college.</p>
+<div class="table" data-group><table class="majors-rng" style="--grid:${rngGrid}">
+<thead><tr><th>Major</th><th class="n st">Colleges</th><th class="rngcell"><span class="sr-only">Salary range across colleges</span>${rngAxis}</th><th class="n">Middle salary, year 4</th></tr></thead>
 <tbody data-sortable>${majorsAlpha
         .map((m) => {
-          const pays = schoolsByMajor.get(m.major).map((r) => r.pay);
-          return `<tr data-q="${esc(m.major)}" data-name="${esc(m.major)}" data-pay="${median(pays) ?? ""}"><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n st">${num(pays.length)}</td><td class="n">${money(median(pays))}</td></tr>`;
+          const r = majorRange.get(m.major);
+          const at = (v) => (((v - rngLo) / (rngHi - rngLo)) * 100).toFixed(2);
+          const tip = `${m.major}: ${kDollars(r.p10)} to ${kDollars(r.p90)} across most colleges; middle ${money(r.mid)}`;
+          return `<tr data-q="${esc(m.major)}" data-name="${esc(m.major)}" data-pay="${r.mid ?? ""}"><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n st">${num(r.n)}</td><td class="rngcell"><span class="rng" title="${esc(tip)}" aria-hidden="true"><span class="rng-bar" style="left:${at(r.p10)}%;width:${(at(r.p90) - at(r.p10)).toFixed(2)}%"></span><span class="rng-dot" style="left:${at(r.mid)}%"></span></span><span class="sr-only">Most colleges: ${kDollars(r.p10)} to ${kDollars(r.p90)}.</span></td><td class="n">${money(r.mid)}</td></tr>`;
         })
         .join("")}</tbody>
 </table></div>

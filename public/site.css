@@ -917,3 +917,114 @@ td a:hover {
   font-weight: 600;
   text-decoration: none;
 }
+
+
+/* ---------- salary range bars on /majors/ ---------- */
+.majors-rng th.rngcell,
+.majors-rng td.rngcell {
+  width: 38%;
+  min-width: 96px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+.majors-rng th.rngcell {
+  vertical-align: bottom;
+}
+.rng-axis {
+  position: relative;
+  display: block;
+  height: 14px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rng-axis span {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.rng-axis span:first-child { transform: none; }
+.rng,
+.rng-swatch {
+  position: relative;
+  display: block;
+  height: 14px;
+}
+.rng {
+  /* faint gridlines every tick, matching the header */
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: var(--grid, 10%) 100%;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.rng-bar {
+  position: absolute;
+  top: 4px;
+  height: 6px;
+  min-width: 4px;
+  border-radius: 3px;
+  background: #a6d8b9;
+}
+.rng-dot {
+  position: absolute;
+  top: 1px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+tbody tr:hover .rng-bar {
+  background: #6cb88c;
+}
+.rng-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rng-swatch {
+  flex: 0 0 44px;
+}
+@media (max-width: 600px) {
+  /* Phones: name and salary on one line, the full-width bar underneath. */
+  .majors-rng,
+  .majors-rng thead,
+  .majors-rng tbody {
+    display: block;
+  }
+  .majors-rng tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 12px;
+    align-items: baseline;
+    border-bottom: 1px solid var(--line);
+  }
+  .majors-rng tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .majors-rng th,
+  .majors-rng td {
+    border-bottom: 0;
+  }
+  .majors-rng thead tr {
+    background: rgba(247, 245, 240, 0.6);
+  }
+  .majors-rng th {
+    background: none;
+  }
+  .majors-rng th.rngcell,
+  .majors-rng td.rngcell {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: auto;
+    min-width: 0;
+    padding: 0 12px 12px;
+  }
+  .majors-rng th.rngcell {
+    padding-top: 2px;
+  }
+}
