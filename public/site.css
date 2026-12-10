@@ -130,6 +130,65 @@ a:hover {
     display: none;
   }
 }
+/* Phone menu: replaces the inline links below 768px. Uses <details>, so it
+   opens and closes without JavaScript. */
+.top {
+  position: relative;
+}
+.menu {
+  display: none;
+}
+@media (max-width: 767px) {
+  .menu {
+    display: block;
+  }
+}
+.menu summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu summary:hover,
+.menu[open] summary {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.menu-panel {
+  position: absolute;
+  top: 60px;
+  right: 12px;
+  left: 12px;
+  z-index: 60;
+  display: grid;
+  padding: 8px;
+  background: var(--forest-2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.nav .menu-panel a {
+  padding: 14px 12px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+}
+.nav a[aria-current="page"] {
+  color: #fff;
+  font-weight: 600;
+}
+.nav .menu-panel a:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
 .band-body {
   padding-top: 40px;
   padding-bottom: 56px;

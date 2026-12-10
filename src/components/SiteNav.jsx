@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 
 export function Logo({ className = "" }) {
   return (
@@ -19,8 +20,26 @@ const LINKS = [
 // Top navigation. `overlay` keeps it transparent over the dark top band until
 // the page scrolls (home page); otherwise it's solid. `cta` is the calculator
 // button's link, or null to hide it (on the calculator page itself).
+// Section the current page belongs to, shown bold (aria-current="page").
+const isCurrent = (href) => typeof window !== "undefined" && window.location.pathname.startsWith(href);
+
 export default function SiteNav({ overlay = false, cta = "/#calculator" }) {
   const [scrolled, setScrolled] = useState(!overlay);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  // Close the phone menu on Escape or a tap outside it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+    const onDown = (e) => menuRef.current && !menuRef.current.contains(e.target) && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!overlay) return;
@@ -33,21 +52,53 @@ export default function SiteNav({ overlay = false, cta = "/#calculator" }) {
   return (
     <header
       className={`on-dark ${overlay ? "fixed" : "relative"} inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 border-b ${
-        scrolled ? "bg-forest/95 backdrop-blur-md border-white/10" : "bg-transparent border-transparent"
+        scrolled || menuOpen ? "bg-forest/95 backdrop-blur-md border-white/10" : "bg-transparent border-transparent"
       }`}
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-3">
         <Logo />
         <nav className="flex items-center gap-1 sm:gap-2 text-sm" aria-label="Main">
-          {LINKS.map((l, i) => (
+          {LINKS.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className={`${i === 0 ? "inline-block" : "hidden md:inline-block"} rounded-md px-3 py-2 text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors`}
+              aria-current={isCurrent(l.href) ? "page" : undefined}
+              className="hidden md:inline-block rounded-md px-3 py-2 text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors aria-[current=page]:text-white aria-[current=page]:font-semibold"
             >
               {l.label}
             </a>
           ))}
+          <div ref={menuRef} className="md:hidden">
+            <button
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+              className={`inline-flex items-center gap-1.5 min-h-10 rounded-md px-3 py-2 text-white/85 hover:text-white hover:bg-white/[0.08] transition-colors ${
+                menuOpen ? "bg-white/[0.08] text-white" : ""
+              }`}
+            >
+              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              Menu
+            </button>
+            {menuOpen && (
+              <div
+                id="site-menu"
+                className="absolute left-5 right-5 top-[60px] z-50 grid rounded-xl border border-white/10 bg-forest-2 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+              >
+                {LINKS.map((l) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    aria-current={isCurrent(l.href) ? "page" : undefined}
+                    className="rounded-lg px-3 py-3.5 text-base text-white/85 hover:text-white hover:bg-white/[0.06] aria-[current=page]:text-white aria-[current=page]:font-semibold"
+                  >
+                    {l.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
           {cta && (
             <a
               href={cta}

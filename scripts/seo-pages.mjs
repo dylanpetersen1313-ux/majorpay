@@ -74,10 +74,23 @@ export const FONT_LINKS = `<link rel="preconnect" href="https://fonts.googleapis
 export const ANALYTICS = `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>`;
 
-export function siteNav() {
+// Main sections, in nav order. The section the page belongs to is marked
+// aria-current="page" (shown bold): college, college + major and state
+// pages count as Colleges.
+const NAV = [
+  ["Colleges", "/colleges/", /^\/(colleges|states)\//],
+  ["Majors", "/majors/", /^\/majors\//],
+  ["Guides", "/guides/", /^\/guides\//],
+  ["Methodology", "/methodology.html", /^\/methodology\.html$/],
+];
+const MENU_ICON = `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
+
+export function siteNav(path = "") {
+  const link = ([label, href, re], cls = "") =>
+    `<a${cls ? ` class="${cls}"` : ""} href="${href}"${re.test(path) ? ' aria-current="page"' : ""}>${label}</a>`;
   return `<header class="wrap top">
 <a class="logo" href="/" aria-label="Tuition Value home"><b>Tuition</b><span>Value</span></a>
-<nav class="nav" aria-label="Main"><a href="/colleges/">Colleges</a><a class="wide" href="/majors/">Majors</a><a class="wide" href="/guides/">Guides</a><a class="wide" href="/methodology.html">Methodology</a><a class="nav-cta" href="/#calculator"><span class="long">Open calculator</span><span class="short">Calculator</span></a></nav>
+<nav class="nav" aria-label="Main">${NAV.map((n) => link(n, "wide")).join("")}<details class="menu"><summary aria-label="Menu">${MENU_ICON}<span>Menu</span></summary><div class="menu-panel">${NAV.map((n) => link(n)).join("")}</div></details><a class="nav-cta" href="/#calculator"><span class="long">Open calculator</span><span class="short">Calculator</span></a></nav>
 </header>`;
 }
 
@@ -139,7 +152,7 @@ ${band.includes("data-share") ? SHARE_SCRIPT : ""}
 </head>
 <body>
 <div class="band">
-${siteNav()}
+${siteNav(path)}
 <div class="wrap band-body">
 ${band}
 ${stamp ? updatedLine(generatedAt) : ""}
