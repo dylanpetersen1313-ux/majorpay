@@ -75,14 +75,15 @@ function Hero() {
           transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
           className="max-w-6xl mx-auto -mt-24 sm:-mt-28 relative"
         >
-          <CalculatorLoader />
+          {/* Above the calculator so phone visitors see it without scrolling past the card. */}
           <a
             href="#data"
-            className="pulse-attn group mt-5 inline-flex items-center gap-2 rounded-lg border border-line-strong bg-paper px-4 py-2.5 text-[15px] font-semibold text-forest hover:border-forest/40 hover:bg-canvas-2 transition-colors"
+            className="pulse-attn group mb-4 inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-[15px] font-semibold text-white hover:bg-white/10 hover:border-white/50 transition-colors"
           >
-            About the data
+            About the data: U.S. government sources
             <ArrowDown size={16} className="transition-transform group-hover:translate-y-0.5" />
           </a>
+          <CalculatorLoader />
         </motion.div>
       </section>
     </>
@@ -102,23 +103,66 @@ const extLink = (href, text) => (
   </a>
 );
 
-// Each figure, where it comes from, and how much of it is ours.
+// Each figure, who publishes it, and how much of it is ours.
 const LEDGER = [
   {
     measure: "Salary",
-    kind: "Reported federal data",
+    publisher: "U.S. Department of Education",
     source: extLink(SCORECARD_URL, "College Scorecard"),
-    body: "Median earnings of a college's graduates in one major, four years after graduating. Measured from IRS tax records, not surveys or school reports.",
+    body: (
+      <>
+        Median earnings of a college's graduates in one major, in the fourth year after graduating, from the College Scorecard's field-of-study data (June
+        10, 2026 release). The Department of Education matches graduates to IRS tax records (W-2 wages plus self-employment income), so these are
+        measured earnings, not surveys or school reports. Figures are in 2024 dollars.
+      </>
+    ),
   },
   {
     measure: "Price",
-    kind: "Federal data, projected to 2026–27",
+    publisher: "National Center for Education Statistics, U.S. Department of Education",
     source: extLink(IPEDS_URL, "IPEDS"),
-    body: "Sticker price and net price (what families paid after grants), by income. Federal price data is released with a delay, so we project each school's reported prices to 2026–27 using its own past increases.",
+    body: (
+      <>
+        Sticker price and net price (what families paid after grants and scholarships), overall and by family income, from the Integrated
+        Postsecondary Education Data System. Federal price data is released with a delay, so we project each college's reported prices to 2026–27
+        using its own past increases, and label them as estimates.
+      </>
+    ),
   },
 ];
 
+// Why the numbers can be trusted, stated as checkable facts.
+const TRUST = [
+  {
+    title: "Published by the government",
+    body: "Both datasets are published by the U.S. Department of Education and free for anyone to download from the official .gov sites linked above. You can check any figure here against the source.",
+  },
+  {
+    title: "Required reporting",
+    body: "Colleges that take part in federal student aid programs are required to report to IPEDS, using the same federal definitions. That's why one college's price can be compared fairly with another's.",
+  },
+  {
+    title: "Tax records, not surveys",
+    body: "Salaries come from IRS earnings records matched by the Department of Education, not from graduates' self-reports, college marketing or salary websites.",
+  },
+  {
+    title: "Nothing filled in",
+    body: "When the government withholds a program's earnings to protect privacy because too few graduates are in the data, we leave it out. We never estimate missing salaries.",
+  },
+  {
+    title: "Same math for every college",
+    body: "Every salary is the same measure, four years after graduation. Every price uses the same IPEDS definitions. No college is treated differently.",
+  },
+  {
+    title: "Open about the limits",
+    body: "Earnings cover graduates who received federal aid, and the latest prices are projections. The methodology lists every limitation, including what the data can't tell you.",
+  },
+];
 
+const fmtCount = (n) => n.toLocaleString("en-US");
+const builtDate = stats.generatedAt
+  ? new Date(stats.generatedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+  : null;
 
 function Methodology() {
   return (
@@ -127,30 +171,71 @@ function Methodology() {
         <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-20 sm:pt-28 pb-20 sm:pb-24">
           <Reveal className="grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:items-end">
             <div>
-              <p className={eyebrow}>Our data and methodology</p>
+              <p className={eyebrow}>About the data</p>
               <h2 id="methodology-title" className={`mt-3 ${sectionTitle} max-w-md`}>
-                Where the numbers come from.
+                Every number is published by the U.S. government.
               </h2>
             </div>
-            <p className="text-ink-2 leading-relaxed max-w-xl">
-              Two U.S. Department of Education datasets, with the same definitions for every college, and the same arithmetic applied to all of
-              them.
-            </p>
+            <div className="space-y-4 text-ink-2 leading-relaxed max-w-xl">
+              <p>
+                Tuition Value doesn't survey anyone, scrape salary websites, or take figures from colleges. Every salary and price comes from two
+                datasets the U.S. Department of Education publishes for the public: the College Scorecard and IPEDS.
+              </p>
+              <p>We apply the same definitions and the same arithmetic to every college, so a comparison between two schools compares like with like.</p>
+            </div>
+          </Reveal>
+
+          <Reveal className="mt-12">
+            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-xl border border-line bg-line">
+              {[
+                [fmtCount(stats.schoolCount), "colleges"],
+                [fmtCount(stats.majorCount), "majors"],
+                [fmtCount(stats.programCount), "college-and-major programs with salary data"],
+                [fmtCount(stats.pricedSchoolCount), "colleges with federal price data"],
+              ].map(([value, label]) => (
+                <div key={label} className="bg-paper px-5 py-5">
+                  <dd className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.03em] text-ink">{value}</dd>
+                  <dt className="mt-1 text-[13px] leading-snug text-muted">{label}</dt>
+                </div>
+              ))}
+            </dl>
           </Reveal>
 
           <Reveal className="mt-12">
             <dl className="border-t border-ink/80">
-              {LEDGER.map(({ measure, kind, source, body }) => (
+              {LEDGER.map(({ measure, publisher, source, body }) => (
                 <div key={measure} className="grid gap-2 lg:grid-cols-[15rem_1fr_12rem] lg:gap-10 py-6 border-b border-line">
                   <dt>
                     <span className="block text-[17px] font-semibold tracking-[-0.015em] text-ink">{measure}</span>
-                    <span className="mt-1 block text-[12.5px] font-medium text-muted">{kind}</span>
+                    <span className="mt-1 block text-[12.5px] font-medium text-muted">Published by the {publisher}</span>
                   </dt>
                   <dd className="text-ink-2 leading-relaxed text-[15.5px] max-w-[60ch]">{body}</dd>
                   <dd className="text-[14px] text-muted lg:pt-0.5">{source}</dd>
                 </div>
               ))}
             </dl>
+          </Reveal>
+
+          <Reveal className="mt-16">
+            <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-ink">Why you can rely on these numbers</h3>
+            <ul className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              {TRUST.map(({ title, body }) => (
+                <li key={title} className="border-t border-line pt-4">
+                  <p className="text-[15.5px] font-semibold text-ink">{title}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{body}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <Reveal className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-line pt-6">
+            <a href="/methodology.html" className={`${textLink} text-[15.5px]`}>
+              Read the full methodology: files, formulas and limitations
+            </a>
+            <p className="text-[13px] text-muted max-w-md">
+              {builtDate && <>Data file built {builtDate}. </>}Tuition Value is independent and not affiliated with the Department of Education or any
+              college.
+            </p>
           </Reveal>
         </div>
       </section>

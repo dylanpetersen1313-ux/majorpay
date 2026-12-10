@@ -29,6 +29,11 @@ function landingStats() {
     return {
       generatedAt: d.generatedAt,
       medianNetPrice: Math.round(median(netPrices)),
+      // Coverage figures for the "About the data" section.
+      schoolCount: d.schools.length,
+      majorCount: d.majors.length,
+      programCount: d.schools.reduce((n, s) => n + s.programs.filter((p) => p.earnings4yr != null).length, 0),
+      pricedSchoolCount: d.schools.filter((s) => s.tuition).length,
     }
   }
 
