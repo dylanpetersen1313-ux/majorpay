@@ -9,6 +9,7 @@ const COLUMNS = [
       ["Colleges", "/colleges/"],
       ["Majors", "/majors/"],
       ["Colleges by state", "/states/"],
+      ["College ROI guides", "/guides/"],
     ],
   },
   {

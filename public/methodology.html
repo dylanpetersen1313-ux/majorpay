@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Methodology · Tuition Value</title>
-<meta name="description" content="How Tuition Value computes salary and cost: data sources, time horizons, suppressed data and limitations.">
+<title>Methodology: How We Calculate College Cost and Salary | Tuition Value</title>
+<meta name="description" content="How Tuition Value calculates college cost and salary: federal College Scorecard and IPEDS sources, net price, in-state and out-of-state pricing, four-year cost, years of pay, and data limitations.">
+<link rel="canonical" href="https://tuitionvalue.com/methodology.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tuition Value">
+<meta property="og:title" content="Methodology: how Tuition Value calculates college cost and salary">
+<meta property="og:description" content="How Tuition Value calculates college cost and salary: federal College Scorecard and IPEDS sources, net price, in-state and out-of-state pricing, four-year cost, years of pay, and data limitations.">
+<meta property="og:url" content="https://tuitionvalue.com/methodology.html">
+<meta property="og:image" content="https://tuitionvalue.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Methodology: how Tuition Value calculates college cost and salary","description":"Data sources, formulas, missing-data rules and limitations behind Tuition Value's college cost and salary figures.","datePublished":"2026-12-05","dateModified":"2026-12-09","author":[{"@type":"Person","name":"Matthew Petersen"},{"@type":"Person","name":"Dylan Petersen"},{"@type":"Person","name":"Antonio Carlucci"}],"publisher":{"@type":"Organization","name":"Tuition Value","url":"https://tuitionvalue.com/"},"mainEntityOfPage":"https://tuitionvalue.com/methodology.html","image":"https://tuitionvalue.com/og.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tuitionvalue.com/"},{"@type":"ListItem","position":2,"name":"Methodology","item":"https://tuitionvalue.com/methodology.html"}]}]}</script>
 <meta name="theme-color" content="#0b2b20">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,12 +29,12 @@
 <div class="band">
 <header class="wrap top">
 <a class="logo" href="/" aria-label="Tuition Value home"><b>Tuition</b><span>Value</span></a>
-<nav class="nav" aria-label="Main"><a href="/colleges/">Colleges</a><a class="wide" href="/majors/">Majors</a><a class="wide" href="/methodology.html">Methodology</a><a class="nav-cta" href="/#calculator"><span class="long">Open calculator</span><span class="short">Calculator</span></a></nav>
+<nav class="nav" aria-label="Main"><a href="/colleges/">Colleges</a><a class="wide" href="/majors/">Majors</a><a class="wide" href="/guides/">Guides</a><a class="wide" href="/methodology.html">Methodology</a><a class="nav-cta" href="/#calculator"><span class="long">Open calculator</span><span class="short">Calculator</span></a></nav>
 </header>
 <div class="wrap band-body">
 <h1>Methodology</h1>
 <p class="lede">Created by Matthew Petersen, Dylan Petersen, and Antonio Carlucci.</p>
-<p class="meta">Last updated December 5, 2026.</p>
+<p class="meta">Last updated December 9, 2026.</p>
 </div>
 </div>
 <main class="wrap prose">
@@ -67,6 +78,30 @@ public school, choosing out-of-state adds the out-of-state premium (out-of-state
 sticker), since need-based aid rarely covers it. Private schools charge everyone the same.</li>
 <li>Four-year cost is the annual cost times four. No tuition increases are added during
 those four years.</li>
+</ul>
+
+<h2>Comparing cost with pay: years of pay</h2>
+<p>Some pages, including the <a href="/states/">state pages</a> and the <a href="/guides/">guides</a>, compare a
+college's cost with what its graduates earn using one number, <strong>years of pay</strong>:</p>
+<ul>
+<li>Years of pay = four years of average net price &divide; median salary four years after graduation.</li>
+<li>For a single program, the salary is that program's median. For a whole college, it is the middle of the
+college's majors, and it is only computed when at least three majors report a salary, so one program can't
+skew it.</li>
+<li>It uses gross (pre-tax) salary and ignores loan interest, time to degree beyond four years, and pay growth
+after year four.</li>
+</ul>
+<p>This is a simple, consistent way to compare options with each other. It is not a full return-on-investment
+estimate and does not predict what any individual will earn. The guide
+<a href="/guides/how-to-calculate-college-roi/">How to calculate college ROI</a> walks through it with an example.</p>
+
+<h2>How to read the numbers</h2>
+<ul>
+<li>Salaries describe past graduates of a program who received federal aid, as a group. Your own pay will
+depend on much more than the school and major.</li>
+<li>Prices for 2026-27 are projections from each school's own history, so the latest year is an estimate.</li>
+<li>Comparisons are most meaningful between options measured the same way, which is why every figure on the site
+uses the same two federal sources and the same arithmetic.</li>
 </ul>
 
 <h2>Missing and suppressed data</h2>
@@ -114,7 +149,7 @@ Tuition Value is independent and not affiliated with the Department of Education
 <div class="foot-grid">
 <div class="foot-about"><a class="logo" href="/"><b>Tuition</b><span>Value</span></a><p>What college costs and what it pays, school by school and major by major, from U.S. Department of Education data.</p></div>
 <div class="foot-cols">
-<div><p>Explore</p><ul><li><a href="/calculator/">Cost calculator</a></li><li><a href="/colleges/">Colleges</a></li><li><a href="/majors/">Majors</a></li><li><a href="/states/">Colleges by state</a></li></ul></div>
+<div><p>Explore</p><ul><li><a href="/calculator/">Cost calculator</a></li><li><a href="/colleges/">Colleges</a></li><li><a href="/majors/">Majors</a></li><li><a href="/states/">Colleges by state</a></li><li><a href="/guides/">College ROI guides</a></li></ul></div>
 <div><p>About the data</p><ul><li><a href="/methodology.html">Methodology</a></li><li><a href="/terms.html">Terms &amp; data disclaimer</a></li><li><a href="/privacy.html">Privacy</a></li></ul></div>
 <div><p>Contact</p><ul><li><a href="mailto:tuitionvalue@gmail.com">tuitionvalue@gmail.com</a></li><li><a href="https://www.tiktok.com/@tuitionvalue" target="_blank" rel="noopener noreferrer">TikTok @tuitionvalue</a></li></ul></div>
 </div>

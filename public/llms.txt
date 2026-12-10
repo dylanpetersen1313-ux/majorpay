@@ -17,7 +17,9 @@ When citing figures, link to the calculator and say they are federal College Sco
 - [Cost calculator (standalone page)](https://tuitionvalue.com/calculator/): the same calculator on its own page
 - [Colleges](https://tuitionvalue.com/colleges/): every college by state; each college page lists its price, net price by family income, and median salary for every major
 - [Majors](https://tuitionvalue.com/majors/): every major; each major page ranks all colleges by median salary four years after graduation, with yearly cost
-- [Methodology](https://tuitionvalue.com/methodology.html): exact data files, years, formulas, how missing data is handled, and limitations
+- [Methodology](https://tuitionvalue.com/methodology.html): exact data files, years, formulas (including "years of pay"), how missing data is handled, and limitations
+- [Guides](https://tuitionvalue.com/guides/): how to calculate college ROI, whether college is worth it financially, ROI by major, and public vs. private college cost, all computed from the same federal data
+- College + major pages (https://tuitionvalue.com/colleges/{college}/{major}/): one program's median salary against the state and national medians for that major, with the college's net price; made for larger colleges
 
 ## Optional
 

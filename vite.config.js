@@ -43,8 +43,8 @@ function landingStats() {
   }
 }
 
-// One static page per college and per major (plus /colleges/, /majors/ and
-// sitemap.xml), written into dist/ after the build so search engines can
+// One static page per college and per major (plus /colleges/, /majors/,
+// /guides/ and sitemap.xml), written into dist/ after the build so search engines can
 // index them. The dev server renders the same pages on request.
 function seoPages() {
   const dataFile = resolve(root, 'public/salaries.json')
@@ -61,7 +61,7 @@ function seoPages() {
       let pages = null
       server.middlewares.use((req, res, next) => {
         const path = (req.url ?? '').split('?')[0]
-        if (!/^\/(colleges|majors|states)(\/|$)/.test(path)) return next()
+        if (!/^\/(colleges|majors|states|guides)(\/|$)/.test(path)) return next()
         pages ??= load()
         const html = pages.get(path.endsWith('/') ? path : path + '/')
         if (!html) return next()
@@ -76,7 +76,9 @@ function seoPages() {
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, html)
       }
-      const lastmod = new Date().toISOString().slice(0, 10)
+      // lastmod = when the data was built, so it only changes when the numbers do.
+      const { generatedAt } = JSON.parse(readFileSync(dataFile, 'utf8'))
+      const lastmod = (generatedAt ?? new Date().toISOString()).slice(0, 10)
       writeFileSync(resolve(outDir, 'sitemap.xml'), renderSitemap(pages.keys(), { lastmod }))
       this.info?.(`seo-pages: wrote ${pages.size} pages and sitemap.xml`)
     },

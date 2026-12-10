@@ -4,14 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <meta name="theme-color" content="#0b2b20" />
     <meta name="google-site-verification" content="ZgybjrUF9lVv2NnXdP2sRlkjubdKCjJPx3H84yD91XE" />
-    <meta name="description" content="What a college degree costs and what it pays. Net price and median salary by school and major, from federal College Scorecard and IPEDS data." />
-    <title>Tuition Value: what college costs, and what it pays</title>
+    <meta name="description" content="Free college ROI calculator: compare what a degree costs with what graduates earn. Net price by family income and median salary by school and major for 1,917 U.S. colleges, from federal data." />
+    <title>College ROI Calculator: Cost vs. Salary by School and Major | Tuition Value</title>
     <link rel="canonical" href="https://tuitionvalue.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Tuition Value" />
-    <meta property="og:title" content="Tuition Value: what college costs, and what it pays" />
+    <meta property="og:title" content="College ROI Calculator: what college costs, and what it pays" />
     <meta property="og:description" content="Net price and median salary for 1,917 colleges and 233 majors, from federal College Scorecard and IPEDS data. Compare schools side by side." />
     <meta property="og:url" content="https://tuitionvalue.com/" />
     <meta property="og:image" content="https://tuitionvalue.com/og.png" />
@@ -19,10 +22,45 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Tuition Value: what college costs, and what it pays." />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Tuition Value","url":"https://tuitionvalue.com/","description":"What college costs and what it pays: net price and median salary by college and major, from U.S. Department of Education data."}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://tuitionvalue.com/#website","name":"Tuition Value","url":"https://tuitionvalue.com/","description":"What college costs and what it pays: net price and median salary by college and major, from U.S. Department of Education data.","publisher":{"@id":"https://tuitionvalue.com/#org"}},{"@type":"Organization","@id":"https://tuitionvalue.com/#org","name":"Tuition Value","url":"https://tuitionvalue.com/","email":"tuitionvalue@gmail.com","sameAs":["https://www.tiktok.com/@tuitionvalue"]},{"@type":"WebApplication","name":"Tuition Value college ROI calculator","url":"https://tuitionvalue.com/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compare the net price of a U.S. college with the median salary its graduates earn four years after graduation, by major, using College Scorecard and IPEDS data.","publisher":{"@id":"https://tuitionvalue.com/#org"}}]}</script>
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      Static copy of the page's main content for crawlers and for the moment
+      before JavaScript runs. React replaces everything inside #root on load
+      (src/landing/Landing.jsx), so keep this in step with the hero and the
+      "Our data and methodology" section there.
+    -->
+    <div id="root">
+      <header class="on-dark fixed inset-x-0 top-0 z-50 border-b border-transparent">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-3">
+          <a href="/" class="text-[17px] tracking-[-0.02em] text-white" aria-label="Tuition Value home"><span class="font-semibold">Tuition</span><span class="font-normal text-mint">Value</span></a>
+          <nav class="flex items-center gap-1 sm:gap-2 text-sm" aria-label="Main">
+            <a href="/colleges/" class="inline-block rounded-md px-3 py-2 text-white/70">Colleges</a>
+            <a href="/majors/" class="hidden md:inline-block rounded-md px-3 py-2 text-white/70">Majors</a>
+            <a href="/guides/" class="hidden md:inline-block rounded-md px-3 py-2 text-white/70">Guides</a>
+            <a href="/methodology.html" class="hidden md:inline-block rounded-md px-3 py-2 text-white/70">Methodology</a>
+          </nav>
+        </div>
+      </header>
+      <main>
+        <section class="on-dark relative bg-forest-gradient text-white">
+          <div class="max-w-6xl mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-32 sm:pb-40">
+            <p class="text-sm font-medium text-mint">College ROI calculator</p>
+            <h1 class="mt-3 text-[40px] sm:text-[60px] font-semibold leading-[1.03] tracking-[-0.045em] max-w-3xl">Know the price.<br /><span class="text-mint">Know the payoff.</span></h1>
+            <p class="mt-6 text-lg text-white/75 max-w-xl leading-relaxed">See what a degree costs at a U.S. college and what graduates of that program earn four years later. Compare up to five options side by side.</p>
+            <a href="/colleges/" class="mt-7 inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-[15px] font-semibold text-white">Browse all colleges</a>
+            <p class="mt-5 text-sm text-white/50">Free. No sign-up. U.S. Department of Education data.</p>
+          </div>
+        </section>
+        <section class="max-w-6xl mx-auto px-5 sm:px-8 py-20 text-ink-2 leading-relaxed">
+          <h2 class="text-[28px] font-semibold text-ink">Where the numbers come from</h2>
+          <p class="mt-4 max-w-[62ch]">Salary: median earnings of a college's graduates in one major, four years after graduating, from the U.S. Department of Education's College Scorecard. Measured from IRS tax records, not surveys or school reports.</p>
+          <p class="mt-4 max-w-[62ch]">Price: sticker price and net price (what families paid after grants), by family income, from IPEDS, projected to 2026&ndash;27 using each school's own past increases.</p>
+          <p class="mt-4 max-w-[62ch]">Browse <a class="text-green underline" href="/colleges/">colleges</a> and <a class="text-green underline" href="/majors/">majors</a>, read <a class="text-green underline" href="/guides/how-to-calculate-college-roi/">how to calculate college ROI</a>, or see the full <a class="text-green underline" href="/methodology.html">methodology</a>.</p>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/landing/main.jsx"></script>
   </body>
 </html>

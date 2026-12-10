@@ -43,8 +43,11 @@ function Hero() {
     <>
       <section className="on-dark relative bg-forest-gradient text-white">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-32 sm:pb-40">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
-            <h1 className="text-[40px] sm:text-[60px] font-semibold leading-[1.03] tracking-[-0.045em] max-w-3xl">
+          {/* No entrance animation here: this headline is the page's largest
+              paint, and index.html shows the same markup before React loads. */}
+          <div>
+            <p className="text-sm font-medium text-mint">College ROI calculator</p>
+            <h1 className="mt-3 text-[40px] sm:text-[60px] font-semibold leading-[1.03] tracking-[-0.045em] max-w-3xl">
               Know the price.
               <br />
               <span className="text-mint">Know the payoff.</span>
@@ -61,7 +64,7 @@ function Hero() {
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
             </a>
             <p className="mt-5 text-sm text-white/50">Free. No sign-up. U.S. Department of Education data.</p>
-          </motion.div>
+          </div>
         </div>
       </section>
 
