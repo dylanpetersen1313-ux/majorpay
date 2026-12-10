@@ -495,6 +495,24 @@ export function renderSite(data, images = {}) {
   );
   const yrs = (y) => `${y.toFixed(1)} yrs`;
 
+  // Colleges offering each major (with salary data), plus the comparison
+  // numbers the college, major and college + major pages share.
+  const schoolsByMajor = new Map(majorList.map((m) => [m.major, []]));
+  for (const s of schools)
+    for (const p of s.programs) if (p.earnings4yr != null && schoolsByMajor.has(p.major)) schoolsByMajor.get(p.major).push({ s, pay: p.earnings4yr });
+  const nationalMedian = new Map([...schoolsByMajor].filter(([, r]) => r.length).map(([m, r]) => [m, median(r.map((x) => x.pay))]));
+  // Rank of each college within a major by salary, 1 = highest. Key: `${id}|${major}`.
+  const payRank = new Map();
+  for (const [m, rows] of schoolsByMajor) [...rows].sort((a, b) => b.pay - a.pay).forEach((r, i) => payRank.set(`${r.s.id}|${m}`, i + 1));
+  // College + major page, e.g. /colleges/rutgers-university-new-brunswick/computer-science/.
+  const comboPath = (s, m) => `${schoolPath(s)}${majorSlug.get(m)}/`;
+  const hasCombo = (m) => majorSlug.has(m);
+  const pctDiff = (a, b) => Math.round(((a - b) / b) * 100);
+  const vsText = (pay, ref) => {
+    const d = pctDiff(pay, ref);
+    return d === 0 ? "about the same as" : `${Math.abs(d)}% ${d > 0 ? "more than" : "less than"}`;
+  };
+
   // ----- one page per college -----
   for (const s of schools) {
     const t = s.tuition;
@@ -530,6 +548,23 @@ export function renderSite(data, images = {}) {
           )}. The middle program earns ${money(medianPay)}.`
         );
       else summary.push(`Graduates of its ${majorLink(top.major)} program earned a median of ${money(top.earnings4yr)} a year.`);
+      const compared = programs.filter((p) => nationalMedian.has(p.major));
+      if (compared.length) {
+        const above = compared.filter((p) => p.earnings4yr > nationalMedian.get(p.major));
+        const best = [...compared].sort(
+          (a, b) => pctDiff(b.earnings4yr, nationalMedian.get(b.major)) - pctDiff(a.earnings4yr, nationalMedian.get(a.major))
+        )[0];
+        const bestDiff = pctDiff(best.earnings4yr, nationalMedian.get(best.major));
+        summary.push(
+          `Compared with the same major at other colleges, ${
+            compared.length === 1
+              ? `its program pays ${vsText(best.earnings4yr, nationalMedian.get(best.major))} the national median`
+              : `${above.length} of its ${compared.length} programs pay more than the national median for that major${
+                  bestDiff > 0 ? `, led by <a href="${comboPath(s, best.major)}">${esc(best.major)}</a> at ${bestDiff}% above` : ""
+                }`
+          }.`
+        );
+      }
     }
     if (t?.netPriceAvg != null)
       summary.push(
@@ -547,10 +582,14 @@ export function renderSite(data, images = {}) {
 
     const majorRows = programs
       .map((p) => {
-        return `<tr><td>${majorLink(p.major)}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(
+        const nat = nationalMedian.get(p.major);
+        const d = nat != null ? pctDiff(p.earnings4yr, nat) : null;
+        return `<tr><td>${hasCombo(p.major) ? `<a href="${comboPath(s, p.major)}">${esc(p.major)}</a>` : esc(p.major)}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(
           2,
           Math.round((p.earnings4yr / maxPay) * 120)
-        )}px"></span></td><td class="n">${money(p.earnings4yr)}</td></tr>`;
+        )}px"></span></td><td class="n">${money(p.earnings4yr)}</td><td class="n">${
+          d == null ? '<span class="muted">n/a</span>' : `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d)}%`
+        }</td></tr>`;
       })
       .join("");
 
@@ -565,7 +604,12 @@ export function renderSite(data, images = {}) {
     const priceYear = yearLabel(t?.priceYear);
     const descBits = [];
     if (t?.netPriceAvg != null) descBits.push(`average net price ${money(t.netPriceAvg)}/yr`);
-    if (top) descBits.push(`median salaries for ${programs.length} majors, up to ${money(top.earnings4yr)}`);
+    if (top)
+      descBits.push(
+        programs.length === 1
+          ? `${top.major} graduates earn a median ${money(top.earnings4yr)}`
+          : `median salaries for ${programs.length} majors, up to ${money(top.earnings4yr)}`
+      );
     const description = `${s.name} (${s.city}, ${s.state}) cost and salary by major: ${descBits.join(", ")}. Federal College Scorecard and IPEDS data.`;
 
     const lowIncome = t?.netPriceByIncome?.["0-30k"];
@@ -609,9 +653,9 @@ ${figures.length ? stats(figures) : ""}
 ${
   programs.length
     ? `<h2>Salary by major</h2>
-<p class="note">Median annual earnings four years after graduation.</p>
+<p class="note">Median annual earnings four years after graduation. "Vs. national" compares each program with the median for that major across all colleges.</p>
 <div class="table"><table>
-<thead><tr><th>Major</th><th class="barcell"></th><th class="n">Salary, year 4</th></tr></thead>
+<thead><tr><th>Major</th><th class="barcell"></th><th class="n">Salary, year 4</th><th class="n">Vs. national</th></tr></thead>
 <tbody>${majorRows}</tbody>
 </table></div>`
     : ""
@@ -664,9 +708,6 @@ ${
   }
 
   // ----- one page per major -----
-  const schoolsByMajor = new Map(majorList.map((m) => [m.major, []]));
-  for (const s of schools)
-    for (const p of s.programs) if (p.earnings4yr != null && schoolsByMajor.has(p.major)) schoolsByMajor.get(p.major).push({ s, pay: p.earnings4yr });
 
   // Majors with enough priced colleges get a "cheapest colleges for ..." page.
   const MIN_PRICED_FOR_CHEAPEST = 10;
@@ -692,7 +733,7 @@ ${
     const tableRows = rows
       .map(({ s, pay }, i) => {
         const annual = typicalAnnualCost(s.tuition);
-        return `<tr data-name="${esc(s.name)}" data-pay="${pay}"><td class="rank">${i + 1}</td><td><a href="${schoolPath(s)}">${esc(s.name)}</a></td><td class="st muted">${esc(
+        return `<tr data-name="${esc(s.name)}" data-pay="${pay}"><td class="rank">${i + 1}</td><td><a href="${comboPath(s, m.major)}">${esc(s.name)}</a></td><td class="st muted">${esc(
           s.state
         )}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(2, Math.round((pay / hi.pay) * 120))}px"></span></td><td class="n">${money(
           pay
@@ -1048,6 +1089,160 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
       jsonLd: [breadcrumbLd([["Colleges", "/colleges/"], ["States", "/states/"]])],
     })
   );
+
+  // ----- one page per college + major -----
+  // Matches searches like "rutgers computer science salary": this program's
+  // pay against the same major statewide and nationally, plus the price.
+  const ordinal = (n) => {
+    const v = n % 100;
+    return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+  };
+  for (const s of schools) {
+    const t = s.tuition;
+    const net = t?.netPriceAvg ?? null;
+    const annual = typicalAnnualCost(t);
+    const where = `${s.city}, ${stateName(s.state)}`;
+    const own = s.programs.filter((p) => p.earnings4yr != null);
+    for (const prog of own) {
+      const major = prog.major;
+      if (!hasCombo(major)) continue;
+      const pay = prog.earnings4yr;
+      const all = schoolsByMajor.get(major);
+      const nat = nationalMedian.get(major);
+      const rank = payRank.get(`${s.id}|${major}`);
+      const inState = all.filter((r) => r.s.state === s.state);
+      const stateMed = inState.length >= 3 ? median(inState.map((r) => r.pay)) : null;
+      const stateRank = [...inState].sort((a, b) => b.pay - a.pay).findIndex((r) => r.s.id === s.id) + 1;
+      const years = net > 0 ? (net * 4) / pay : null;
+      const path = comboPath(s, major);
+      const schoolLink = `<a href="${schoolPath(s)}">${esc(s.name)}</a>`;
+
+      const figures = [[money(pay), "Median salary, year 4", true], [money(nat), `National median for ${major}`]];
+      if (stateMed != null) figures.push([money(stateMed), `${stateName(s.state)} median`]);
+      if (net != null) figures.push([money(net), "Average net price per year"]);
+      else if (annual != null) figures.push([money(annual), "Sticker price per year"]);
+
+      const summary = [
+        `${esc(major)} graduates of ${schoolLink} earned a median of ${money(pay)} a year four years after graduation. That is ${vsText(
+          pay,
+          nat
+        )} the national median for the major (${money(nat)}), and ranks ${ordinal(rank)} of ${num(all.length)} colleges with federal salary data for <a href="${majorPath(
+          major
+        )}">${esc(major)}</a>.`,
+      ];
+      if (stateMed != null)
+        summary.push(
+          `In ${esc(stateName(s.state))}, it ranks ${ordinal(stateRank)} of ${inState.length} colleges for this major, and pays ${vsText(pay, stateMed)} the state median of ${money(
+            stateMed
+          )}.`
+        );
+      if (net != null)
+        summary.push(
+          `Families on financial aid paid an average of ${money(net)} a year to attend, or about ${money(net * 4)} over four years${
+            years != null ? `, which is ${years.toFixed(1)} years of a graduate's median salary` : ""
+          }.`
+        );
+
+      const otherMajors = own
+        .filter((p) => p.major !== major && hasCombo(p.major))
+        .sort((a, b) => b.earnings4yr - a.earnings4yr);
+      const peers = inState
+        .filter((r) => r.s.id !== s.id)
+        .sort((a, b) => b.pay - a.pay)
+        .slice(0, 10);
+
+      const compareRows = [
+        [`${esc(s.name)}`, pay],
+        stateMed != null && [`Median, ${esc(stateName(s.state))}`, stateMed],
+        [`Median, all U.S. colleges`, nat],
+        rank > 1 && [`Highest: ${esc(all.reduce((a, b) => (b.pay > a.pay ? b : a)).s.name)}`, Math.max(...all.map((r) => r.pay))],
+      ].filter(Boolean);
+      const maxBar = Math.max(...compareRows.map((r) => r[1]));
+
+      const comboFaq = faq([
+        [
+          `How much do ${s.name} ${major} graduates make?`,
+          `${major} graduates of ${s.name} earned a median of ${money(pay)} a year four years after graduation, ${vsText(pay, nat)} the national median of ${money(nat)}.`,
+        ],
+        net != null && [
+          `How much does it cost to study ${major} at ${s.name}?`,
+          `The average net price at ${s.name} is ${money(net)} a year after grants and scholarships, about ${money(
+            net * 4
+          )} for four years. Price is set by the college, not the major.`,
+        ],
+        stateMed != null &&
+          peers.length > 0 && [
+            `Where does ${major} pay the most in ${stateName(s.state)}?`,
+            `${inState.reduce((a, b) => (b.pay > a.pay ? b : a)).s.name}, at a median of ${money(Math.max(...inState.map((r) => r.pay)))} a year four years after graduation.`,
+          ],
+      ]);
+
+      const band = `<p class="crumbs"><a href="/colleges/">Colleges</a> › <a href="${statePath(s.state)}">${esc(stateName(s.state))}</a> › ${schoolLink}</p>
+<h1>${esc(major)} at ${esc(s.name)}</h1>
+<p class="meta">${esc(where)} · ${esc(s.control)} · salary and cost</p>
+${shareButton()}`;
+
+      const body = `
+${stats(figures)}
+<div class="summary">${summary.map((x) => `<p>${x}</p>`).join("\n")}</div>
+
+<h2>How it compares</h2>
+<p class="note">Median annual earnings four years after graduation, ${esc(major)}.</p>
+<div class="table"><table>
+<thead><tr><th>College</th><th class="barcell"></th><th class="n">Salary, year 4</th></tr></thead>
+<tbody>${compareRows
+        .map(
+          ([label, v]) =>
+            `<tr><td>${label}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(2, Math.round((v / maxBar) * 120))}px"></span></td><td class="n">${money(v)}</td></tr>`
+        )
+        .join("")}</tbody>
+</table></div>
+
+${comboFaq.html}
+
+${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with other schools.`, `/?t=${encodeURIComponent(s.id)}#calculator`)}
+
+${
+  peers.length
+    ? `<h2>${esc(major)} at other ${esc(stateName(s.state))} colleges</h2>
+<ul class="links">${peers.map((r) => `<li><a href="${comboPath(r.s, major)}">${esc(r.s.name)}</a> · ${money(r.pay)}</li>`).join("")}</ul>`
+    : ""
+}
+${
+  otherMajors.length
+    ? `<h2>Other majors at ${esc(s.name)}</h2>
+<ul class="links">${otherMajors.map((p) => `<li><a href="${comboPath(s, p.major)}">${esc(p.major)}</a> · ${money(p.earnings4yr)}</li>`).join("")}</ul>`
+    : ""
+}
+<p class="note" style="margin-top:24px"><a href="${schoolPath(s)}">All of ${esc(s.name)}</a> · <a href="${majorPath(major)}">${esc(major)} at every college</a></p>
+`;
+
+      const description = `${s.name} ${major} salary: ${money(pay)} median four years after graduation, ${vsText(pay, nat)} the ${money(nat)} national median${
+        net != null ? `. Average net price ${money(net)}/yr` : ""
+      }.`;
+
+      pages.set(
+        path,
+        page({
+          path,
+          title: `${s.name} ${major} Salary and Cost | Tuition Value`,
+          description,
+          band,
+          body,
+          generatedAt,
+          jsonLd: [
+            breadcrumbLd([
+              ["Colleges", "/colleges/"],
+              [stateName(s.state), statePath(s.state)],
+              [s.name, schoolPath(s)],
+              [major, path],
+            ]),
+            comboFaq.ld,
+          ].filter(Boolean),
+        })
+      );
+    }
+  }
 
   return pages;
 }
