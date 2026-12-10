@@ -8,6 +8,7 @@
 // public/site.css, shared with the methodology, terms and privacy pages.
 
 import { MAP_VIEWBOX, DC_CIRCLE, INSET_LINES, STATE_PATHS } from "./us-state-paths.mjs";
+import { majorName } from "./major-names.mjs";
 
 export const SITE = "https://tuitionvalue.com";
 
@@ -440,17 +441,34 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>`;
 }
 
-export function renderSite(data, images = {}) {
+export function renderSite(rawData, images = {}) {
+  // Show everyday major names everywhere (scripts/major-names.mjs), but keep
+  // the official federal name for URLs and for the note on each major page.
+  const officialName = new Map();
+  const display = (official) => {
+    const name = majorName(official);
+    const prev = officialName.get(name);
+    if (prev != null && prev !== official) throw new Error(`major-names.mjs: "${prev}" and "${official}" both display as "${name}"`);
+    officialName.set(name, official);
+    return name;
+  };
+  const data = {
+    ...rawData,
+    majors: rawData.majors.map((m) => ({ ...m, major: display(m.major) })),
+    schools: rawData.schools.map((s) => ({ ...s, programs: s.programs.map((p) => ({ ...p, major: display(p.major) })) })),
+  };
   const { schools, generatedAt } = data;
   const pages = new Map();
   const majorList = data.majors; // majors offered at 5+ schools (what the site counts as "majors")
   // A few federal major names differ only by punctuation ("Multi/..." vs
-  // "Multi-/..."), so number any repeats instead of overwriting.
+  // "Multi-/..."), so number any repeats instead of overwriting. Slugs come
+  // from the official name so URLs don't change with display names.
   const usedMajorSlugs = new Set();
   const majorSlug = new Map(
     majorList.map((m) => {
-      let slug = slugify(m.major);
-      for (let i = 2; usedMajorSlugs.has(slug); i++) slug = `${slugify(m.major)}-${i}`;
+      const base = slugify(officialName.get(m.major));
+      let slug = base;
+      for (let i = 2; usedMajorSlugs.has(slug); i++) slug = `${base}-${i}`;
       usedMajorSlugs.add(slug);
       return [m.major, slug];
     })
@@ -780,7 +798,9 @@ ${
 
     const band = `<p class="crumbs"><a href="/majors/">Majors</a></p>
 <h1>${esc(m.major)}: salary by college</h1>
-<p class="lede">Median earnings four years after a bachelor's degree, at ${rows.length} colleges.</p>
+<p class="lede">Median earnings four years after a bachelor's degree, at ${rows.length} colleges.</p>${
+      officialName.get(m.major) !== m.major ? `\n<p class="meta">Federal field name: ${esc(officialName.get(m.major))}</p>` : ""
+    }
 ${shareButton()}`;
 
     const body = `
@@ -1114,6 +1134,13 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
     const v = n % 100;
     return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
   };
+  // Years of pay for every priced program in each major, for "less than X% of programs".
+  const majorYearsSorted = new Map();
+  for (const [m, rows] of schoolsByMajor)
+    majorYearsSorted.set(
+      m,
+      rows.filter((r) => r.s.tuition?.netPriceAvg > 0).map((r) => (r.s.tuition.netPriceAvg * 4) / r.pay)
+    );
   for (const s of schools) {
     const t = s.tuition;
     const net = t?.netPriceAvg ?? null;
@@ -1139,26 +1166,67 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
       if (net != null) figures.push([money(net), "Average net price per year"]);
       else if (annual != null) figures.push([money(annual), "Sticker price per year"]);
 
-      const summary = [
-        `${esc(major)} graduates of ${schoolLink} earned a median of ${money(pay)} a year four years after graduation. That is ${vsText(
+      // Lead with what's actually notable about this program, so pages read
+      // differently because their facts differ, not because of synonyms.
+      const d = pctDiff(pay, nat);
+      const share = rank / all.length; // 0 = top of the country
+      const majorLinkHtml = `<a href="${majorPath(major)}">${esc(major)}</a>`;
+      const rankText = `${ordinal(rank)} of ${num(all.length)} colleges with federal salary data for ${majorLinkHtml}`;
+      let lead;
+      if (stateRank === 1)
+        lead = `No college in ${esc(stateName(s.state))} reports higher pay for ${esc(major)} graduates than ${schoolLink}: a median of ${money(pay)} a year four years after graduation, ${vsText(
           pay,
           nat
-        )} the national median for the major (${money(nat)}), and ranks ${ordinal(rank)} of ${num(all.length)} colleges with federal salary data for <a href="${majorPath(
-          major
-        )}">${esc(major)}</a>.`,
-      ];
-      if (stateMed != null)
+        )} the national median of ${money(nat)}. Nationally it ranks ${rankText}.`;
+      else if (share <= 0.1)
+        lead = `${schoolLink} is among the highest-paying colleges in the country for ${esc(major)}, ranking ${rankText}. Its graduates earned a median of ${money(
+          pay
+        )} four years out, against a national median of ${money(nat)}.`;
+      else if (Math.abs(d) < 5)
+        lead = `${esc(major)} graduates of ${schoolLink} earn close to the national norm for the major: a median of ${money(pay)} four years after graduation, against ${money(
+          nat
+        )} across all colleges. That ranks ${rankText}.`;
+      else if (share >= 0.75)
+        lead = `Pay for ${esc(major)} at ${schoolLink} is on the low end nationally. Graduates earned a median of ${money(pay)} four years out, ${vsText(pay, nat)} the ${money(
+          nat
+        )} national median, ranking ${rankText}.`;
+      else
+        lead = `Four years after graduation, ${esc(major)} graduates of ${schoolLink} earned a median of ${money(pay)}, ${vsText(pay, nat)} the national median of ${money(
+          nat
+        )}. That ranks ${rankText}.`;
+      const summary = [lead];
+
+      // In-state context: pay rank, plus where its price sits among in-state options.
+      const pricedInState = inState.filter((r) => r.s.tuition?.netPriceAvg > 0).sort((a, b) => a.s.tuition.netPriceAvg - b.s.tuition.netPriceAvg);
+      const priceRank = pricedInState.findIndex((r) => r.s.id === s.id) + 1;
+      if (stateMed != null && stateRank !== 1) {
+        const priceBit =
+          net != null && pricedInState.length >= 5
+            ? priceRank <= Math.ceil(pricedInState.length / 4)
+              ? ` It's also one of the cheaper options: ${ordinal(priceRank)}-lowest net price of the ${pricedInState.length} with price data.`
+              : priceRank > pricedInState.length - Math.ceil(pricedInState.length / 4)
+                ? ` It's among the pricier options, with the ${ordinal(pricedInState.length - priceRank + 1)}-highest net price of the ${pricedInState.length} with price data.`
+                : ""
+            : "";
         summary.push(
-          `In ${esc(stateName(s.state))}, it ranks ${ordinal(stateRank)} of ${inState.length} colleges for this major, and pays ${vsText(pay, stateMed)} the state median of ${money(
-            stateMed
-          )}.`
+          `Among the ${inState.length} ${esc(stateName(s.state))} colleges reporting salaries for the major, it ranks ${ordinal(stateRank)} for pay (state median ${money(stateMed)}).${priceBit}`
         );
-      if (net != null)
+      }
+
+      // Cost, framed against other programs in the same major.
+      const majorYears = majorYearsSorted.get(major);
+      if (net != null && years != null) {
+        const below = majorYears ? majorYears.filter((y) => y > years).length / majorYears.length : null;
         summary.push(
-          `Families on financial aid paid an average of ${money(net)} a year to attend, or about ${money(net * 4)} over four years${
-            years != null ? `, which is ${years.toFixed(1)} years of a graduate's median salary` : ""
+          `The average net price is ${money(net)} a year after grants, about ${money(net * 4)} over four years. That equals ${years.toFixed(1)} years of a graduate's median pay${
+            below != null && majorYears.length >= 20
+              ? below >= 0.5
+                ? `, a better cost-to-pay ratio than ${Math.round(below * 100)}% of ${esc(major)} programs nationally`
+                : `, a higher cost relative to pay than ${Math.round((1 - below) * 100)}% of ${esc(major)} programs nationally`
+              : ""
           }.`
         );
+      }
 
       const otherMajors = own
         .filter((p) => p.major !== major && hasCombo(s, p.major))
@@ -1176,22 +1244,34 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
       ].filter(Boolean);
       const maxBar = Math.max(...compareRows.map((r) => r[1]));
 
+      // Only colleges that actually cost less than this one.
+      const cheapestInState = net != null ? pricedInState.filter((r) => r.s.tuition.netPriceAvg < net).slice(0, 3) : [];
+      const topHere = own.filter((p) => p.major !== major).sort((a, b) => b.earnings4yr - a.earnings4yr)[0];
+      const majorRankHere = [...own].sort((a, b) => b.earnings4yr - a.earnings4yr).findIndex((p) => p.major === major) + 1;
+      const bestInState = inState.reduce((a, b) => (b.pay > a.pay ? b : a));
       const comboFaq = faq([
-        [
-          `How much do ${s.name} ${major} graduates make?`,
-          `${major} graduates of ${s.name} earned a median of ${money(pay)} a year four years after graduation, ${vsText(pay, nat)} the national median of ${money(nat)}.`,
+        years != null && [
+          `Is ${major} at ${s.name} worth the cost?`,
+          `By one simple measure, four years at the average net price (${money(net * 4)}) equals ${years.toFixed(
+            1
+          )} years of a graduate's median salary. Whether that's worth it depends on what you'd pay with your family's income, how much you borrow, and your alternatives; these figures describe past graduates, not a prediction for any one student.`,
         ],
-        net != null && [
-          `How much does it cost to study ${major} at ${s.name}?`,
-          `The average net price at ${s.name} is ${money(net)} a year after grants and scholarships, about ${money(
-            net * 4
-          )} for four years. Price is set by the college, not the major.`,
+        cheapestInState.length >= 1 && [
+          `What are cheaper colleges for ${major} in ${stateName(s.state)}?`,
+          `By average net price, the lowest-cost ${stateName(s.state)} options for ${major} are ${cheapestInState
+            .map((r) => `${r.s.name} (${money(r.s.tuition.netPriceAvg)} a year; graduates earn ${money(r.pay)})`)
+            .join(", ")}.`,
         ],
-        stateMed != null &&
-          peers.length > 0 && [
-            `Where does ${major} pay the most in ${stateName(s.state)}?`,
-            `${inState.reduce((a, b) => (b.pay > a.pay ? b : a)).s.name}, at a median of ${money(Math.max(...inState.map((r) => r.pay)))} a year four years after graduation.`,
-          ],
+        stateRank !== 1 && [
+          `Where does ${major} pay the most in ${stateName(s.state)}?`,
+          `${bestInState.s.name}, where graduates earned a median of ${money(bestInState.pay)} four years after graduation.`,
+        ],
+        topHere && [
+          `Which major pays the most at ${s.name}?`,
+          majorRankHere === 1
+            ? `${major} does. The next highest-paid major with federal data is ${topHere.major}, at ${money(topHere.earnings4yr)}.`
+            : `${topHere.major}, at a median of ${money(topHere.earnings4yr)}. ${major} ranks ${ordinal(majorRankHere)} of ${own.length} majors at the college with salary data.`,
+        ],
       ]);
 
       const band = `<p class="crumbs"><a href="/colleges/">Colleges</a> › <a href="${statePath(s.state)}">${esc(stateName(s.state))}</a> › ${schoolLink}</p>
