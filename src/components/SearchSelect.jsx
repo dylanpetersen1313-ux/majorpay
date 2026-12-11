@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Search, ChevronDown } from "lucide-react";
 
 // A typeable dropdown: click to see all options, type to filter.
@@ -6,7 +6,10 @@ import { Search, ChevronDown } from "lucide-react";
 // (used for colleges, where a partial list of 1,900+ would mislead).
 // Keyboard: arrows move, Enter picks, Escape closes.
 // options: [{ id, label, sub? }]
-export default function SearchSelect({ options, value, onSelect, placeholder, disabled, requireQuery = false, id }) {
+// search (optional): query → options in ranked order, replacing the built-in
+// name filter (the college box uses it for abbreviations and typos).
+// noun (optional): what's being searched, for the "no matches" line.
+export default function SearchSelect({ options, value, onSelect, placeholder, disabled, requireQuery = false, id, search, noun }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -14,12 +17,16 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
   const listId = useId();
 
   const selected = options.find((o) => o.id === value);
+  // Let typing stay smooth: the list catches up a beat later if a search is slow.
+  const deferredQuery = useDeferredValue(query);
+  const editing = deferredQuery.trim() && !(selected && deferredQuery === selected.label);
 
   const visible = useMemo(() => {
     // The box starts out holding the current pick; until it's edited,
     // treat it like an empty search.
-    if (!query.trim() || (selected && query === selected.label)) return requireQuery ? [] : options.slice(0, 50);
-    const q = query.trim().toLowerCase();
+    if (!editing) return requireQuery ? [] : options.slice(0, 50);
+    if (search) return search(deferredQuery);
+    const q = deferredQuery.trim().toLowerCase();
     // Best matches first: exact name, then names that start with the text,
     // then a word that starts with it, then anywhere. Ties keep list order.
     const rank = (label) => {
@@ -35,13 +42,14 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
       .sort((a, b) => a[0] - b[0] || a[1] - b[1])
       .slice(0, 50)
       .map(([, , o]) => o);
-  }, [query, options, selected, requireQuery]);
+  }, [deferredQuery, editing, options, requireQuery, search]);
 
   useEffect(() => {
     listRef.current?.children[active]?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   const showList = open && visible.length > 0;
+  const showNone = open && editing && visible.length === 0 && noun;
 
   function pick(o) {
     onSelect(o.id);
@@ -100,6 +108,14 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
       />
       {!requireQuery && (
         <ChevronDown size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+      )}
+      {showNone && (
+        <p
+          role="status"
+          className="absolute z-30 mt-1.5 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-sm text-muted shadow-[0_12px_32px_-8px_rgba(23,32,27,0.18),0_2px_6px_rgba(23,32,27,0.06)]"
+        >
+          No {noun}s match “{deferredQuery.trim()}”. Try the full name or a different spelling.
+        </p>
       )}
       {showList && (
         <ul

@@ -4,6 +4,7 @@ import { useSalaryData } from "../lib/SalaryDataContext";
 import { formatMoney } from "../lib/format";
 import { INCOME_BRACKETS, INCOME_BRACKET_LABELS, getAnnualCost, getFourYearCost, outOfStatePremium } from "../lib/cost";
 import SearchSelect from "./SearchSelect";
+import { createCollegeSearch } from "../lib/collegeSearch";
 
 // Shown before anything is picked, so the empty card doesn't read as "no data".
 function Blank() {
@@ -95,6 +96,16 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
     () => schools.map((s) => ({ id: s.id, label: s.name, sub: `${s.city}, ${s.state}` })),
     [schools]
   );
+  // Built once per data load; understands abbreviations, short names and typos.
+  const searchSchools = useMemo(() => {
+    const find = createCollegeSearch(schools);
+    return (q) =>
+      find(q).map(({ school: s, shortName }) => ({
+        id: s.id,
+        label: s.name,
+        sub: shortName ? `${s.city}, ${s.state} · ${shortName}` : `${s.city}, ${s.state}`,
+      }));
+  }, [schools]);
   const majorOptions = useMemo(
     () => (school ? [...school.programs].sort((a, b) => a.major.localeCompare(b.major)).map((p) => ({ id: p.major, label: p.major })) : []),
     [school]
@@ -115,9 +126,11 @@ function CalculatorForm({ tab, onChange, schools, schoolsById }) {
           <SearchSelect
             id={`${uid}-college`}
             options={schoolOptions}
+            search={searchSchools}
+            noun="college"
             value={tab.schoolId}
             onSelect={(id) => onChange({ ...tab, schoolId: id, major: null })}
-            placeholder="Search by name"
+            placeholder="Name or abbreviation, like UVA"
             requireQuery
           />
         </div>

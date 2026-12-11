@@ -9,6 +9,10 @@
 
 import { MAP_VIEWBOX, DC_CIRCLE, INSET_LINES, STATE_PATHS } from "./us-state-paths.mjs";
 import { majorName } from "./major-names.mjs";
+import { COLLEGE_ALIASES } from "../src/lib/collegeAliases.js";
+
+// Other names people search with (UVA, Penn State...), by college ID.
+const ALIASES_BY_ID = new Map(COLLEGE_ALIASES.map(([id, , aliases]) => [String(id), aliases]));
 
 export const SITE = "https://tuitionvalue.com";
 
@@ -930,7 +934,7 @@ ${cta(`<strong>Find your price.</strong> Net price depends on family income. Ent
 <h1>Colleges</h1>
 <p class="lede">Every college with federal salary data, by state. Each page shows the price and the median salary for every major.</p>`,
       body: `
-${searchBox({ label: "Search colleges", placeholder: "Search by college, city or state", noun: "college" })}
+${searchBox({ label: "Search colleges", placeholder: "Search by college, abbreviation, city or state", noun: "college" })}
 ${stateMap(
   states.map((st) => {
     const list = byState.get(st);
@@ -952,7 +956,7 @@ ${states
     (st) => `<section class="state" data-group><h2 id="${st.toLowerCase()}">${esc(stateName(st))}<span class="count" data-hide-on-search>${byState.get(st).length}</span></h2>
 <ul class="links">${byState
       .get(st)
-      .map((s) => `<li data-q="${esc(`${s.name} ${s.city} ${stateName(st)} ${st}`)}"><a href="${schoolPath(s)}">${esc(s.name)}</a> <span class="muted">${esc(s.city)}</span></li>`)
+      .map((s) => `<li data-q="${esc(`${s.name} ${s.city} ${stateName(st)} ${st} ${(ALIASES_BY_ID.get(String(s.id)) ?? []).join(" ")}`)}"><a href="${schoolPath(s)}">${esc(s.name)}</a> <span class="muted">${esc(s.city)}</span></li>`)
       .join("")}</ul><p class="note state-more" data-hide-on-search><a href="${statePath(st)}">Compare all ${byState.get(st).length} colleges in ${esc(stateName(st))}</a></p></section>`
   )
   .join("\n")}
