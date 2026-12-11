@@ -326,7 +326,7 @@ function stateMap(rows) {
   const territories = MAP_TERRITORIES.map(([code, x, y]) =>
     link(code, (r) => {
       const ink = (key) => (scale[key].step(r[key]) >= 3 ? "#ffffff" : "#17201b");
-      return `<rect x="${x}" y="${y}" width="30" height="30" rx="4" ${fills(r)}/><text x="${x + 15}" y="${y + 19.5}" text-anchor="middle" font-size="12" font-weight="600" stroke="none" fill="${ink("net")}" data-ink-net="${ink("net")}" data-ink-pay="${ink("pay")}">${code}</text>`;
+      return `<rect x="${x}" y="${y}" width="30" height="30" ${fills(r)}/><text x="${x + 15}" y="${y + 19.5}" text-anchor="middle" font-size="12" font-weight="600" stroke="none" fill="${ink("net")}" data-ink-net="${ink("net")}" data-ink-pay="${ink("pay")}">${code}</text>`;
     })
   ).join("");
 

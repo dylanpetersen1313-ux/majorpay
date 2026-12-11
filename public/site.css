@@ -107,7 +107,7 @@ a:hover {
   color: rgba(255, 255, 255, 0.72);
   text-decoration: none;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 0;
 }
 .nav a:hover {
   color: #fff;
@@ -119,7 +119,7 @@ a:hover {
   background: #fff;
   color: var(--forest);
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 8px 14px;
 }
 .nav a.nav-cta:hover {
@@ -150,7 +150,7 @@ a:hover {
   gap: 6px;
   min-height: 40px;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 0;
   color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
 }
@@ -172,14 +172,14 @@ a:hover {
   padding: 8px;
   background: var(--forest-2);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 }
 .nav .menu-panel a {
   padding: 14px 12px;
   font-size: 16px;
   color: rgba(255, 255, 255, 0.85);
-  border-radius: 8px;
+  border-radius: 0;
 }
 .nav a[aria-current="page"] {
   color: #fff;
@@ -259,7 +259,7 @@ a:hover {
   aspect-ratio: 3 / 2;
   object-fit: cover;
   object-position: 50% 45%;
-  border-radius: 10px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.06);
 }
 .photo figcaption {
@@ -366,14 +366,14 @@ code {
   background: var(--canvas-2);
   color: var(--ink);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 /* tables */
 .table {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -431,7 +431,7 @@ td a:hover {
 .bar {
   display: inline-block;
   height: 8px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0;
   background: var(--green);
   vertical-align: middle;
   margin-right: 10px;
@@ -499,7 +499,7 @@ td a:hover {
   font-weight: 600;
   font-size: 15px;
   text-decoration: none;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 11px 18px;
   white-space: nowrap;
 }
@@ -540,7 +540,7 @@ td a:hover {
 }
 .jump a {
   padding: 3px 7px;
-  border-radius: 5px;
+  border-radius: 0;
   text-decoration: none;
   color: var(--ink-2);
 }
@@ -643,7 +643,7 @@ td a:hover {
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 0;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .search input::placeholder {
@@ -699,7 +699,7 @@ td a:hover {
   color: var(--forest);
   background: #fff;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
@@ -728,7 +728,7 @@ td a:hover {
   font: inherit;
   font-weight: 500;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 0;
   border: 1px solid var(--line-strong);
   background: var(--paper);
   color: var(--ink-2);
@@ -761,7 +761,7 @@ td a:hover {
   color: #fff;
   background: var(--forest);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
+  border-radius: 0;
   box-shadow: 0 8px 24px -8px rgba(6, 26, 18, 0.45);
   cursor: pointer;
   transition: background-color 0.15s, transform 0.15s;
@@ -867,7 +867,7 @@ td a:hover {
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--paper);
 }
 .seg button {
@@ -876,7 +876,7 @@ td a:hover {
   font-weight: 500;
   padding: 8px 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   background: none;
   color: var(--ink-2);
   cursor: pointer;
@@ -929,7 +929,7 @@ td a:hover {
   display: block;
   height: 10px;
   margin-bottom: 6px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 .map-readout {
   border-top: 1px solid var(--ink);
@@ -1021,7 +1021,7 @@ td a:hover {
   top: 4px;
   height: 6px;
   min-width: 4px;
-  border-radius: 3px;
+  border-radius: 0;
   background: #a6d8b9;
 }
 .rng-dot {
@@ -1099,7 +1099,7 @@ tbody tr:hover .rng-bar {
 .guide-list li {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 18px 20px;
 }
 .guide-list a {
