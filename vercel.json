@@ -451,6 +451,31 @@
       "source": "/colleges/western-carolina-university/management-information-systems-and-services/",
       "destination": "/colleges/western-carolina-university/",
       "permanent": true
+    },
+    {
+      "source": "/guides/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/how-to-calculate-college-roi/",
+      "destination": "/methodology.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/is-college-worth-it/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/college-roi-by-major/",
+      "destination": "/majors/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/public-vs-private-college-cost/",
+      "destination": "/states/",
+      "permanent": true
     }
   ]
 }

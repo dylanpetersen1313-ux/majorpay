@@ -49,7 +49,7 @@ function landingStats() {
 }
 
 // One static page per college and per major (plus /colleges/, /majors/,
-// /guides/ and sitemap.xml), written into dist/ after the build so search engines can
+// /states/ and sitemap.xml), written into dist/ after the build so search engines can
 // index them. The dev server renders the same pages on request.
 function seoPages() {
   const dataFile = resolve(root, 'public/salaries.json')
@@ -66,7 +66,7 @@ function seoPages() {
       let pages = null
       server.middlewares.use((req, res, next) => {
         const path = (req.url ?? '').split('?')[0]
-        if (!/^\/(colleges|majors|states|guides)(\/|$)/.test(path)) return next()
+        if (!/^\/(colleges|majors|states)(\/|$)/.test(path)) return next()
         pages ??= load()
         const html = pages.get(path.endsWith('/') ? path : path + '/')
         if (!html) return next()

@@ -9,7 +9,6 @@ const COLUMNS = [
       ["Colleges", "/colleges/"],
       ["Majors", "/majors/"],
       ["Colleges by state", "/states/"],
-      ["College ROI guides", "/guides/"],
     ],
   },
   {
@@ -68,7 +67,7 @@ export default function Footer({ generatedAt, showCredit = true }) {
         </div>
         <p className="mt-12 pt-6 border-t border-white/10 text-xs text-white/45 leading-relaxed max-w-4xl">
           Data: U.S. Dept. of Education College Scorecard (earnings) and IPEDS (prices).{date && ` Data file built ${date}.`} Not affiliated with the Dept. of
-          Education or any school listed. Informational only, not financial or career advice. Individual pay varies a lot.
+          Education or any school listed. Informational only, not financial or career advice. Individual pay varies.
         </p>
       </div>
     </footer>
