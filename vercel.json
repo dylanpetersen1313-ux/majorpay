@@ -31,6 +31,426 @@
       "source": "/privacy/",
       "destination": "/privacy.html",
       "permanent": true
+    },
+    {
+      "source": "/colleges/brookline-college-tucson/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/college-of-biblical-studies-houston/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/cossatot-community-college-of-the-university-of-arkansas/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/hondros-college-of-nursing/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/mount-sinai-phillips-school-of-nursing/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/remington-college-fort-worth-campus/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/remington-college-memphis-campus/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/trinity-college-of-jacksonville/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/yeshiva-gedolah-imrei-yosef-d-spinka/",
+      "destination": "/colleges/",
+      "permanent": true
+    },
+    {
+      "source": "/majors/engineering-physics/cheapest/",
+      "destination": "/majors/",
+      "permanent": true
+    },
+    {
+      "source": "/majors/science-technology-and-society/cheapest/",
+      "destination": "/majors/",
+      "permanent": true
+    },
+    {
+      "source": "/majors/public-administration-and-social-service-professions/cheapest/",
+      "destination": "/majors/",
+      "permanent": true
+    },
+    {
+      "source": "/majors/agricultural-animal-plant-veterinary-science-and-related-fields/",
+      "destination": "/majors/",
+      "permanent": true
+    },
+    {
+      "source": "/majors/architecture-and-related-services/",
+      "destination": "/majors/",
+      "permanent": true
+    },
+    {
+      "source": "/majors/missions-missionary-studies-and-missiology/",
+      "destination": "/majors/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/appalachian-state-university/management-information-systems-and-services/",
+      "destination": "/colleges/appalachian-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/ball-state-university/computer-and-information-sciences/",
+      "destination": "/colleges/ball-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/ball-state-university/public-health/",
+      "destination": "/colleges/ball-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/bellevue-university/computer-and-information-sciences/",
+      "destination": "/colleges/bellevue-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/boston-university/research-and-experimental-psychology/",
+      "destination": "/colleges/boston-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/bowling-green-state-university-main-campus/information-science-studies/",
+      "destination": "/colleges/bowling-green-state-university-main-campus/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/california-state-university-chico/physiology-pathology-and-related-sciences/",
+      "destination": "/colleges/california-state-university-chico/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/california-state-university-long-beach/management-information-systems-and-services/",
+      "destination": "/colleges/california-state-university-long-beach/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/central-michigan-university/radio-television-and-digital-communication/",
+      "destination": "/colleges/central-michigan-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/east-carolina-university/management-information-systems-and-services/",
+      "destination": "/colleges/east-carolina-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/ecpi-university/computer-and-information-sciences/",
+      "destination": "/colleges/ecpi-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/florida-atlantic-university/architecture/",
+      "destination": "/colleges/florida-atlantic-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/florida-international-university/human-resources-management-and-services/",
+      "destination": "/colleges/florida-international-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/florida-state-college-at-jacksonville/graphic-communications/",
+      "destination": "/colleges/florida-state-college-at-jacksonville/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/fordham-university/visual-and-performing-arts/",
+      "destination": "/colleges/fordham-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/full-sail-university/graphic-communications/",
+      "destination": "/colleges/full-sail-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/georgia-state-university/film-video-and-photographic-arts/",
+      "destination": "/colleges/georgia-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/grand-valley-state-university/radio-television-and-digital-communication/",
+      "destination": "/colleges/grand-valley-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/indian-river-state-college/graphic-communications/",
+      "destination": "/colleges/indian-river-state-college/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/indiana-university-bloomington/psychology/",
+      "destination": "/colleges/indiana-university-bloomington/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/kennesaw-state-university/communication-and-media-studies/",
+      "destination": "/colleges/kennesaw-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/kennesaw-state-university/design-and-applied-arts/",
+      "destination": "/colleges/kennesaw-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/kennesaw-state-university/film-video-and-photographic-arts/",
+      "destination": "/colleges/kennesaw-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/louisiana-state-university-and-agricultural-and-mechanical-college/family-and-consumer-sciences-human-sciences/",
+      "destination": "/colleges/louisiana-state-university-and-agricultural-and-mechanical-college/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/missouri-state-university-springfield/animal-sciences/",
+      "destination": "/colleges/missouri-state-university-springfield/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/northeastern-university/engineering/",
+      "destination": "/colleges/northeastern-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/ohio-state-university-main-campus/health-medical-preparatory-programs/",
+      "destination": "/colleges/ohio-state-university-main-campus/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/ohio-university-main-campus/criminology/",
+      "destination": "/colleges/ohio-university-main-campus/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/ohio-university-main-campus/human-resources-management-and-services/",
+      "destination": "/colleges/ohio-university-main-campus/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/rochester-institute-of-technology/electrical-electronics-and-communications-engineering/",
+      "destination": "/colleges/rochester-institute-of-technology/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/sam-houston-state-university/industrial-production-technologies-technicians/",
+      "destination": "/colleges/sam-houston-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/san-francisco-state-university/microbiological-sciences-and-immunology/",
+      "destination": "/colleges/san-francisco-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/san-francisco-state-university/physiology-pathology-and-related-sciences/",
+      "destination": "/colleges/san-francisco-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/san-francisco-state-university/accounting-and-related-services/",
+      "destination": "/colleges/san-francisco-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/san-francisco-state-university/finance-and-financial-management-services/",
+      "destination": "/colleges/san-francisco-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/san-francisco-state-university/international-business/",
+      "destination": "/colleges/san-francisco-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/savannah-college-of-art-and-design/film-video-and-photographic-arts/",
+      "destination": "/colleges/savannah-college-of-art-and-design/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/temple-university/allied-health-diagnostic-intervention-and-treatment-professions/",
+      "destination": "/colleges/temple-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/temple-university/management-information-systems-and-services/",
+      "destination": "/colleges/temple-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/texas-a-and-m-university-college-station/computer-and-information-sciences/",
+      "destination": "/colleges/texas-a-and-m-university-college-station/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/texas-a-and-m-university-college-station/information-science-studies/",
+      "destination": "/colleges/texas-a-and-m-university-college-station/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/texas-a-and-m-university-college-station/liberal-arts-and-sciences-general-studies-and-humanities/",
+      "destination": "/colleges/texas-a-and-m-university-college-station/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/texas-tech-university/agriculture/",
+      "destination": "/colleges/texas-tech-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/the-university-of-texas-at-arlington/journalism/",
+      "destination": "/colleges/the-university-of-texas-at-arlington/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/the-university-of-texas-at-arlington/rhetoric-and-composition-writing-studies/",
+      "destination": "/colleges/the-university-of-texas-at-arlington/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/the-university-of-texas-at-austin/information-science-studies/",
+      "destination": "/colleges/the-university-of-texas-at-austin/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/the-university-of-texas-at-austin/teacher-education-and-professional-development-specific-subject-areas/",
+      "destination": "/colleges/the-university-of-texas-at-austin/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-california-davis/physiology-pathology-and-related-sciences/",
+      "destination": "/colleges/university-of-california-davis/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-california-los-angeles/physiology-pathology-and-related-sciences/",
+      "destination": "/colleges/university-of-california-los-angeles/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-central-florida/architecture/",
+      "destination": "/colleges/university-of-central-florida/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-cincinnati-main-campus/information-science-studies/",
+      "destination": "/colleges/university-of-cincinnati-main-campus/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-florida/architecture/",
+      "destination": "/colleges/university-of-florida/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-massachusetts-lowell/rehabilitation-and-therapeutic-professions/",
+      "destination": "/colleges/university-of-massachusetts-lowell/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-miami/architecture/",
+      "destination": "/colleges/university-of-miami/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-minnesota-twin-cities/rhetoric-and-composition-writing-studies/",
+      "destination": "/colleges/university-of-minnesota-twin-cities/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-missouri-columbia/animal-sciences/",
+      "destination": "/colleges/university-of-missouri-columbia/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-nebraska-lincoln/computer-and-information-sciences/",
+      "destination": "/colleges/university-of-nebraska-lincoln/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-north-carolina-at-chapel-hill/psychology/",
+      "destination": "/colleges/university-of-north-carolina-at-chapel-hill/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-north-carolina-at-charlotte/management-information-systems-and-services/",
+      "destination": "/colleges/university-of-north-carolina-at-charlotte/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-north-carolina-at-greensboro/parks-recreation-and-leisure-facilities-management/",
+      "destination": "/colleges/university-of-north-carolina-at-greensboro/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-north-georgia/allied-health-diagnostic-intervention-and-treatment-professions/",
+      "destination": "/colleges/university-of-north-georgia/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-north-texas/rhetoric-and-composition-writing-studies/",
+      "destination": "/colleges/university-of-north-texas/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-virginia-main-campus/business-commerce/",
+      "destination": "/colleges/university-of-virginia-main-campus/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-washington-seattle-campus/physiology-pathology-and-related-sciences/",
+      "destination": "/colleges/university-of-washington-seattle-campus/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/university-of-wisconsin-madison/allied-health-diagnostic-intervention-and-treatment-professions/",
+      "destination": "/colleges/university-of-wisconsin-madison/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/washington-state-university/physiology-pathology-and-related-sciences/",
+      "destination": "/colleges/washington-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/washington-state-university/criminal-justice-and-corrections/",
+      "destination": "/colleges/washington-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/wayne-state-university/radio-television-and-digital-communication/",
+      "destination": "/colleges/wayne-state-university/",
+      "permanent": true
+    },
+    {
+      "source": "/colleges/western-carolina-university/management-information-systems-and-services/",
+      "destination": "/colleges/western-carolina-university/",
+      "permanent": true
     }
   ]
 }

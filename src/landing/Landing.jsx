@@ -111,8 +111,8 @@ const LEDGER = [
     source: extLink(SCORECARD_URL, "College Scorecard"),
     body: (
       <>
-        Median earnings of a college's graduates in one major, in the fourth year after graduating, from the College Scorecard's field-of-study data (June
-        10, 2026 release). The Department of Education matches graduates to IRS tax records (W-2 wages plus self-employment income), so these are
+        Median earnings of a college's graduates in one major, in the fourth year after graduating, from the College Scorecard's field-of-study data (October
+        2026 release). The Department of Education matches graduates to IRS tax records (W-2 wages plus self-employment income), so these are
         measured earnings, not surveys or school reports. Figures are in 2024 dollars.
       </>
     ),
