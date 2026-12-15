@@ -3,7 +3,7 @@
 // searching things like "rutgers computer science salary") land on a real
 // page with the numbers on it, instead of an empty calculator.
 //
-// Pure functions: renderSite(data, images) returns a Map of "path" -> HTML.
+// Pure functions: renderSite(data, images, conferences) returns a Map of "path" -> HTML.
 // vite.config.js writes them out after the build. Styles live in
 // public/site.css, shared with the methodology, terms and privacy pages.
 
@@ -176,22 +176,6 @@ const breadcrumbLd = (items) => ({
   "@type": "BreadcrumbList",
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })),
 });
-
-// Visible questions and answers, plus the matching FAQPage structured data.
-// Answers are plain text built from the same numbers shown on the page.
-function faq(items) {
-  const list = items.filter(Boolean);
-  if (!list.length) return { html: "", ld: null };
-  return {
-    html: `<h2>Common questions</h2>
-<div class="faq">${list.map(([q, a]) => `<div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join("")}</div>`,
-    ld: {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: list.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-    },
-  };
-}
 
 const stats = (items) =>
   `<dl class="stats">${items
@@ -416,48 +400,119 @@ ${Object.entries(MAP_METRICS)
 
 // ---------- the site ----------
 
-// Search box for the list pages. Filters items marked [data-q] as you type:
-// every word typed must appear in the item's name (or city/state). Sections
-// ([data-group]) with no matches hide; ?q= in the URL pre-fills the box.
-function searchBox({ label, placeholder, noun }) {
+// Search box for the list pages. Every word typed must appear in the item's
+// data-q text (name, city, state...). Script: LIST_FILTER_SCRIPT.
+function searchBox({ label, placeholder }) {
   return `<div class="search" role="search">
 <label class="sr-only" for="list-search">${esc(label)}</label>
 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <input id="list-search" type="search" placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false">
+</div>`;
+}
+
+// "3 colleges found" line under the filters, filled in by LIST_FILTER_SCRIPT.
+const filterStatus = (noun) => `<p class="search-status" id="search-status" data-noun="${esc(noun)}" aria-live="polite"></p>`;
+
+// Conference dropdown (multi-select), from data/conferences.json. Items
+// carry data-conf with the conference id(s) they belong to.
+function conferenceFilter(conferences) {
+  if (!conferences.length) return "";
+  const groups = [...new Set(conferences.map((c) => c.group))];
+  return `<div class="filter-row"><span class="filter-label">Filter by</span><details class="conf-filter" data-conf-filter>
+<summary>Conference<span data-conf-count></span><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div class="conf-panel" role="group" aria-label="Athletic conferences">
+<div class="conf-head"><span>Pick one or more</span><button type="button" data-conf-clear>Clear</button></div>
+${groups
+  .map(
+    (g) =>
+      `<p class="conf-group">${esc(g)}</p>${conferences
+        .filter((c) => c.group === g)
+        .map((c) => `<label title="${esc(c.name)}"><input type="checkbox" value="${esc(c.id)}">${esc(c.label)}</label>`)
+        .join("")}`
+  )
+  .join("\n")}
 </div>
-<p class="search-status" id="search-status" aria-live="polite"></p>
-<script>
+</details></div>`;
+}
+
+// Runs the search box and the Conference filter together on a list page:
+// an item ([data-item]) shows only if it matches every active filter.
+// Sections ([data-group]) with nothing left hide, and [data-hide-on-search]
+// blocks hide while any filter is on. State is kept in the URL as ?q= and
+// ?conf=sec,big-ten so filtered views can be shared. Other scripts can add
+// functions to window.listFilterHooks; they run after each change with the
+// picked conference ids.
+const LIST_FILTER_SCRIPT = `<script>
+window.listFilterHooks = window.listFilterHooks || [];
 document.addEventListener("DOMContentLoaded", () => {
   const input = document.getElementById("list-search");
   const status = document.getElementById("search-status");
-  const items = [...document.querySelectorAll("[data-q]")];
+  const noun = status.dataset.noun;
+  const cf = document.querySelector("[data-conf-filter]");
+  const boxes = cf ? [...cf.querySelectorAll("input[type=checkbox]")] : [];
+  const items = [...document.querySelectorAll("[data-item]")];
   const groups = [...document.querySelectorAll("[data-group]")];
-  const hideWhileSearching = [...document.querySelectorAll("[data-hide-on-search]")];
+  const hideWhileFiltering = [...document.querySelectorAll("[data-hide-on-search]")];
   const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  const keys = items.map((el) => norm(el.dataset.q));
+  const keys = items.map((el) => norm(el.dataset.q || ""));
+  const confsOf = items.map((el) => (el.dataset.conf || "").split(" ").filter(Boolean));
   function run() {
-    const words = norm(input.value).split(" ").filter(Boolean);
+    const raw = input ? input.value.trim() : "";
+    const words = norm(raw).split(" ").filter(Boolean);
+    const confs = boxes.filter((b) => b.checked).map((b) => b.value);
     let shown = 0;
     items.forEach((el, i) => {
-      const hit = words.every((w) => keys[i].includes(w));
+      const hit = words.every((w) => keys[i].includes(w)) && (!confs.length || confsOf[i].some((c) => confs.includes(c)));
       el.hidden = !hit;
       if (hit) shown++;
     });
-    groups.forEach((g) => { g.hidden = !g.querySelector("[data-q]:not([hidden])"); });
-    hideWhileSearching.forEach((el) => { el.hidden = words.length > 0; });
-    status.textContent = !words.length ? "" : shown ? shown.toLocaleString("en-US") + " ${noun}" + (shown === 1 ? "" : "s") + " found" : "No ${noun}s match \\u201c" + input.value.trim() + "\\u201d.";
+    window.listFilterHooks.forEach((f) => f(confs));
+    groups.forEach((g) => { g.hidden = !g.querySelector("[data-item]:not([hidden])"); });
+    const active = words.length > 0 || confs.length > 0;
+    hideWhileFiltering.forEach((el) => { el.hidden = active; });
+    if (cf) {
+      cf.classList.toggle("active", confs.length > 0);
+      cf.querySelector("[data-conf-count]").textContent = confs.length ? "(" + confs.length + ")" : "";
+    }
+    status.textContent = !active
+      ? ""
+      : shown
+        ? shown.toLocaleString("en-US") + " " + noun + (shown === 1 ? "" : "s") + " found"
+        : confs.length
+          ? "No " + noun + "s match these filters."
+          : "No " + noun + "s match \\u201c" + raw + "\\u201d.";
     const url = new URL(location.href);
-    if (words.length) url.searchParams.set("q", input.value.trim()); else url.searchParams.delete("q");
-    history.replaceState(null, "", url);
+    if (words.length) url.searchParams.set("q", raw); else url.searchParams.delete("q");
+    if (confs.length) url.searchParams.set("conf", confs.join(",")); else url.searchParams.delete("conf");
+    history.replaceState(null, "", url.href.replace(/%2C/gi, ","));
   }
-  input.addEventListener("input", run);
-  const q = new URLSearchParams(location.search).get("q");
-  if (q) { input.value = q; run(); }
+  if (input) input.addEventListener("input", run);
+  boxes.forEach((b) => b.addEventListener("change", run));
+  if (cf) {
+    cf.querySelector("[data-conf-clear]").addEventListener("click", () => { boxes.forEach((b) => { b.checked = false; }); run(); });
+    document.addEventListener("click", (e) => { if (cf.open && !cf.contains(e.target)) cf.open = false; });
+    cf.addEventListener("keydown", (e) => { if (e.key === "Escape" && cf.open) { cf.open = false; cf.querySelector("summary").focus(); } });
+  }
+  const params = new URLSearchParams(location.search);
+  const q = params.get("q");
+  if (q && input) input.value = q;
+  const picked = (params.get("conf") || "").split(",");
+  boxes.forEach((b) => { b.checked = picked.includes(b.value); });
+  if ((q && input) || boxes.some((b) => b.checked)) run();
 });
 </script>`;
-}
 
-export function renderSite(rawData, images = {}) {
+// Major pages: number the colleges left after filtering 1, 2, 3... by salary.
+const RERANK_SCRIPT = `<script>
+(window.listFilterHooks = window.listFilterHooks || []).push(() => {
+  [...document.querySelectorAll("tbody[data-sortable] tr")]
+    .filter((tr) => !tr.hidden)
+    .sort((a, b) => a.dataset.rank - b.dataset.rank)
+    .forEach((tr, i) => { tr.cells[0].textContent = i + 1; });
+});
+</script>`;
+
+export function renderSite(rawData, images = {}, conferenceData = null) {
   // Show everyday major names everywhere (scripts/major-names.mjs), but keep
   // the official federal name for URLs and for the note on each major page.
   const officialName = new Map();
@@ -511,6 +566,13 @@ export function renderSite(rawData, images = {}) {
     byState.get(s.state).push(s);
   }
   for (const list of byState.values()) list.sort((a, b) => a.name.localeCompare(b.name));
+  // Athletic conference of each college (data/conferences.json), for the
+  // Conference filter on /colleges/ and each major's page.
+  const conferences = conferenceData?.conferences ?? [];
+  const confOf = new Map();
+  for (const c of conferences) for (const [id] of c.members) confOf.set(String(id), c.id);
+  const confAttr = (s) => (confOf.has(s.id) ? ` data-conf="${confOf.get(s.id)}"` : "");
+
   const stateName = (st) => STATES[st] ?? st;
   const statePath = statePagePath;
   const states = [...byState.keys()].sort((a, b) => stateName(a).localeCompare(stateName(b)));
@@ -529,7 +591,6 @@ export function renderSite(rawData, images = {}) {
       return [s.id, { net, pay, majors: pays.length, years }];
     })
   );
-  const yrs = (y) => `${y.toFixed(1)} yrs`;
 
   // Colleges offering each major (with salary data), plus the comparison
   // numbers the college, major and college + major pages share.
@@ -663,30 +724,6 @@ export function renderSite(rawData, images = {}) {
       );
     const description = `${s.name} (${s.city}, ${s.state}) cost and salary by major: ${descBits.join(", ")}. Federal College Scorecard and IPEDS data.`;
 
-    const lowIncome = t?.netPriceByIncome?.["0-30k"];
-    const collegeFaq = faq([
-      t?.netPriceAvg != null && [
-        `How much does ${s.name} cost per year?`,
-        `Families on financial aid paid an average net price of ${money(t.netPriceAvg)} a year after grants and scholarships (${priceYear}, estimated)${
-          t.inStateSticker != null ? `. The sticker price is ${money(t.inStateSticker)}${isPublic ? " for in-state students" : ""}` : ""
-        }. Four years at the average net price is about ${money(t.netPriceAvg * 4)}.`,
-      ],
-      lowIncome != null && [
-        `How much does ${s.name} cost for a family earning under $30,000?`,
-        `Families earning $0 to $30,000 paid an average of ${money(lowIncome)} a year after grants and scholarships${isPublic ? " (in-state)" : ""}.`,
-      ],
-      programs.length > 1 && [
-        `What is the highest-paying major at ${s.name}?`,
-        `${top.major}, at a median of ${money(top.earnings4yr)} a year four years after graduation. The lowest-paid major with data is ${low.major} at ${money(low.earnings4yr)}.`,
-      ],
-      medianPay != null && [
-        `How much do ${s.name} graduates earn?`,
-        `Across the ${programs.length} ${programs.length === 1 ? "major" : "majors"} with federal salary data, the middle major's graduates earned ${money(
-          medianPay
-        )} a year four years after graduating. Pay varies a lot by major and by person.`,
-      ],
-    ]);
-
     const band = `<div class="hero-grid${img ? " has-photo" : ""}">
 <div>
 <p class="crumbs"><a href="/colleges/">Colleges</a> › <a href="${statePath(s.state)}">${esc(stateName(s.state))}</a></p>
@@ -725,7 +762,6 @@ ${
     : ""
 }
 
-${collegeFaq.html}
 
 ${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with up to four other schools.`, `/?t=${encodeURIComponent(s.id)}#calculator`)}
 
@@ -752,7 +788,6 @@ ${
         [stateName(s.state), statePath(s.state)],
         [s.name, path],
       ]),
-      collegeFaq.ld,
     ].filter(Boolean);
 
     pages.set(path, page({ path, title: `${schoolTitle(s)}: Cost and Salary by Major | Tuition Value`, description, band, body, jsonLd, generatedAt, image: img }));
@@ -784,7 +819,7 @@ ${
     const tableRows = rows
       .map(({ s, pay }, i) => {
         const annual = typicalAnnualCost(s.tuition);
-        return `<tr data-name="${esc(s.name)}" data-pay="${pay}"><td class="rank">${i + 1}</td><td><a href="${hasCombo(s, m.major) ? comboPath(s, m.major) : schoolPath(s)}">${esc(s.name)}</a></td><td class="st muted">${esc(
+        return `<tr data-item${confAttr(s)} data-rank="${i + 1}" data-name="${esc(s.name)}" data-pay="${pay}"><td class="rank">${i + 1}</td><td><a href="${hasCombo(s, m.major) ? comboPath(s, m.major) : schoolPath(s)}">${esc(s.name)}</a></td><td class="st muted">${esc(
           s.state
         )}</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:${Math.max(2, Math.round((pay / hi.pay) * 120))}px"></span></td><td class="n">${money(
           pay
@@ -792,25 +827,12 @@ ${
       })
       .join("");
 
+    const hasConfRows = rows.some((r) => confOf.has(r.s.id));
+
     const description = `${m.major} salary by college: median pay four years after graduation at ${rows.length} schools, from ${money(lo.pay)} to ${money(
       hi.pay
     )}, with yearly net price. Federal College Scorecard data.`;
 
-    const majorFaq = faq([
-      [
-        `How much do ${m.major} graduates earn?`,
-        `Four years after graduating, ${m.major} graduates at the middle college in the federal data earned ${money(med)} a year. Across ${rows.length} colleges, median pay ranged from ${money(
-          lo.pay
-        )} to ${money(hi.pay)}.`,
-      ],
-      [`Which college pays the most for ${m.major}?`, `${hi.s.name}, where ${m.major} graduates earned a median of ${money(hi.pay)} a year four years after graduation.`],
-      cheapest && [
-        `What is the cheapest college for ${m.major}?`,
-        `Of the ${priced.length} colleges with both price and salary data, ${cheapest.s.name} has the lowest average net price: ${money(
-          cheapest.s.tuition.netPriceAvg
-        )} a year after grants and scholarships. Its ${m.major} graduates earned a median of ${money(cheapest.pay)}.`,
-      ],
-    ]);
 
     const band = `<p class="crumbs"><a href="/majors/">Majors</a></p>
 <h1>${esc(m.major)}: salary by college</h1>
@@ -834,13 +856,14 @@ highest-paying college, <a href="${schoolPath(hi.s)}">${esc(hi.s.name)}</a> (${m
 
 <h2>Every college, ranked by salary</h2>
 <p class="note">Yearly cost is the average net price after grants and scholarships. Pick your income in the calculator for a closer estimate.</p>
+${hasConfRows ? `${conferenceFilter(conferences)}\n${filterStatus("college")}` : ""}
 ${sortControl("pay")}
 <div class="table"><table>
 <thead><tr><th><span class="sr-only">Salary rank</span></th><th>College</th><th class="st">State</th><th class="barcell"></th><th class="n">Salary, year 4</th><th class="n">Yearly cost</th></tr></thead>
 <tbody data-sortable>${tableRows}</tbody>
 </table></div>
+${hasConfRows ? `${RERANK_SCRIPT}\n${LIST_FILTER_SCRIPT}` : ""}
 
-${majorFaq.html}
 
 ${cta(`<strong>Compare ${esc(m.major)} at the schools you're considering.</strong> See the price for your family's income, side by side.`)}
 
@@ -852,7 +875,6 @@ ${cta(`<strong>Compare ${esc(m.major)} at the schools you're considering.</stron
         ["Majors", "/majors/"],
         [m.major, path],
       ]),
-      majorFaq.ld,
     ];
     pages.set(path, page({ path, title: `${m.major} Salary by College | Tuition Value`, description, band, body, jsonLd, generatedAt }));
 
@@ -868,20 +890,6 @@ ${cta(`<strong>Compare ${esc(m.major)} at the schools you're considering.</stron
       })
       .join("");
     const cheapMed = median(priced.map((r) => r.s.tuition.netPriceAvg));
-    const cheapFaq = faq([
-      [
-        `What is the cheapest college for ${m.major}?`,
-        `${cheapest.s.name}, with an average net price of ${money(cheapest.s.tuition.netPriceAvg)} a year after grants and scholarships. Its ${m.major} graduates earned a median of ${money(
-          cheapest.pay
-        )} four years after graduation.`,
-      ],
-      [
-        `How much does a ${m.major} degree cost?`,
-        `At the middle of the ${priced.length} colleges with price data, the average net price is ${money(cheapMed)} a year, or about ${money(
-          cheapMed * 4
-        )} for four years. Your price depends on your family's income and, at public colleges, your state.`,
-      ],
-    ]);
     pages.set(
       cPath,
       page({
@@ -905,7 +913,6 @@ ${stats([
 <thead><tr><th><span class="sr-only">Rank</span></th><th>College</th><th class="st">State</th><th class="n">Net price per year</th><th class="n">Salary, year 4</th><th class="n">Years of pay</th></tr></thead>
 <tbody>${cheapRows}</tbody>
 </table></div>
-${cheapFaq.html}
 ${cta(`<strong>Find your price.</strong> Net price depends on family income. Enter yours to compare these colleges for ${esc(m.major)}.`)}
 <p class="note" style="margin-top:24px"><a href="${path}">${esc(m.major)} salary by college</a></p>
 `,
@@ -915,7 +922,6 @@ ${cta(`<strong>Find your price.</strong> Net price depends on family income. Ent
             [m.major, path],
             [`Cheapest colleges for ${m.major}`, cPath],
           ]),
-          cheapFaq.ld,
         ],
       })
     );
@@ -933,7 +939,9 @@ ${cta(`<strong>Find your price.</strong> Net price depends on family income. Ent
 <h1>Colleges</h1>
 <p class="lede">Every college with federal salary data, by state. Each page shows the price and the median salary for every major.</p>`,
       body: `
-${searchBox({ label: "Search colleges", placeholder: "Search by college, abbreviation, city or state", noun: "college" })}
+${searchBox({ label: "Search colleges", placeholder: "Search by college, abbreviation, city or state" })}
+${conferenceFilter(conferences)}
+${filterStatus("college")}
 ${stateMap(
   states.map((st) => {
     const list = byState.get(st);
@@ -955,10 +963,11 @@ ${states
     (st) => `<section class="state" data-group><h2 id="${st.toLowerCase()}">${esc(stateName(st))}<span class="count" data-hide-on-search>${byState.get(st).length}</span></h2>
 <ul class="links">${byState
       .get(st)
-      .map((s) => `<li data-q="${esc(`${s.name} ${s.city} ${stateName(st)} ${st} ${(ALIASES_BY_ID.get(String(s.id)) ?? []).join(" ")}`)}"><a href="${schoolPath(s)}">${esc(s.name)}</a> <span class="muted">${esc(s.city)}</span></li>`)
+      .map((s) => `<li data-item${confAttr(s)} data-q="${esc(`${s.name} ${s.city} ${stateName(st)} ${st} ${(ALIASES_BY_ID.get(String(s.id)) ?? []).join(" ")}`)}"><a href="${schoolPath(s)}">${esc(s.name)}</a> <span class="muted">${esc(s.city)}</span></li>`)
       .join("")}</ul><p class="note state-more" data-hide-on-search><a href="${statePath(st)}">Compare all ${byState.get(st).length} colleges in ${esc(stateName(st))}</a></p></section>`
   )
   .join("\n")}
+${LIST_FILTER_SCRIPT}
 `,
     })
   );
@@ -992,7 +1001,8 @@ ${states
 <h1>Majors</h1>
 <p class="lede">${majorList.length} majors offered at five or more colleges. Each page ranks every college by what its graduates earn four years out.</p>`,
       body: `
-${searchBox({ label: "Search majors", placeholder: "Search majors", noun: "major" })}
+${searchBox({ label: "Search majors", placeholder: "Search majors" })}
+${filterStatus("major")}
 ${sortControl("name")}
 <p class="rng-key" aria-hidden="true"><span class="rng-swatch"><span class="rng-bar" style="left:0;width:100%"></span><span class="rng-dot" style="left:50%"></span></span>Bar: what graduates earn across most colleges offering the major (10th to 90th percentile). Dot: the middle college.</p>
 <div class="table" data-group><table class="majors-rng" style="--grid:${rngGrid}">
@@ -1002,10 +1012,11 @@ ${sortControl("name")}
           const r = majorRange.get(m.major);
           const at = (v) => (((v - rngLo) / (rngHi - rngLo)) * 100).toFixed(2);
           const tip = `${m.major}: ${kDollars(r.p10)} to ${kDollars(r.p90)} across most colleges; middle ${money(r.mid)}`;
-          return `<tr data-q="${esc(m.major)}" data-name="${esc(m.major)}" data-pay="${r.mid ?? ""}"><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n st">${num(r.n)}</td><td class="rngcell"><span class="rng" title="${esc(tip)}" aria-hidden="true"><span class="rng-bar" style="left:${at(r.p10)}%;width:${(at(r.p90) - at(r.p10)).toFixed(2)}%"></span><span class="rng-dot" style="left:${at(r.mid)}%"></span></span><span class="sr-only">Most colleges: ${kDollars(r.p10)} to ${kDollars(r.p90)}.</span></td><td class="n">${money(r.mid)}</td></tr>`;
+          return `<tr data-item data-q="${esc(m.major)}" data-name="${esc(m.major)}" data-pay="${r.mid ?? ""}"><td><a href="${majorPath(m.major)}">${esc(m.major)}</a></td><td class="n st">${num(r.n)}</td><td class="rngcell"><span class="rng" title="${esc(tip)}" aria-hidden="true"><span class="rng-bar" style="left:${at(r.p10)}%;width:${(at(r.p90) - at(r.p10)).toFixed(2)}%"></span><span class="rng-dot" style="left:${at(r.mid)}%"></span></span><span class="sr-only">Most colleges: ${kDollars(r.p10)} to ${kDollars(r.p90)}.</span></td><td class="n">${money(r.mid)}</td></tr>`;
         })
         .join("")}</tbody>
 </table></div>
+${LIST_FILTER_SCRIPT}
 `,
     })
   );
@@ -1031,8 +1042,6 @@ ${sortControl("name")}
     const nets = list.map((s) => info.get(s.id).net).filter((n) => n != null);
     const pays = list.map((s) => info.get(s.id).pay).filter((n) => n != null);
     const ranked = byValue(list);
-    const cheapestHere = list.filter((s) => info.get(s.id).net > 0).sort((a, b) => info.get(a.id).net - info.get(b.id).net)[0];
-    const bestPaid = list.filter((s) => info.get(s.id).pay != null).sort((a, b) => info.get(b.id).pay - info.get(a.id).pay)[0];
     const noun = list.length === 1 ? "college" : "colleges";
 
     const allRows = list
@@ -1046,22 +1055,6 @@ ${sortControl("name")}
       })
       .join("");
 
-    const stateFaq = faq([
-      cheapestHere && [
-        `What is the cheapest college in ${name}?`,
-        `${cheapestHere.name} has the lowest average net price of the ${name} colleges in the federal data: ${money(info.get(cheapestHere.id).net)} a year after grants and scholarships.`,
-      ],
-      ranked[0] && [
-        `Which college in ${name} pays for itself fastest?`,
-        `${ranked[0].name}. Four years at its average net price equals about ${yrs(info.get(ranked[0].id).years).replace(" yrs", "")} years of its typical graduate's salary (${money(
-          info.get(ranked[0].id).pay
-        )} four years after graduation).`,
-      ],
-      bestPaid && [
-        `Which college in ${name} has the highest-paid graduates?`,
-        `${bestPaid.name}, where the typical major's graduates earned ${money(info.get(bestPaid.id).pay)} a year four years after graduation.`,
-      ],
-    ]);
 
     pages.set(
       path,
@@ -1094,7 +1087,6 @@ ${sortControl("name")}
 <thead><tr><th>College</th><th class="st">City</th><th class="st">Type</th><th class="n">Net price per year</th><th class="n">Typical salary</th></tr></thead>
 <tbody data-sortable>${allRows}</tbody>
 </table></div>
-${stateFaq.html}
 ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your income and residency to see your price, side by side.`)}
 <h2>Other states</h2>
 <ul class="links">${states
@@ -1108,7 +1100,6 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
             ["States", "/states/"],
             [name, path],
           ]),
-          stateFaq.ld,
         ].filter(Boolean),
       })
     );
@@ -1260,35 +1251,6 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
       ].filter(Boolean);
       const maxBar = Math.max(...compareRows.map((r) => r[1]));
 
-      // Only colleges that actually cost less than this one.
-      const cheapestInState = net != null ? pricedInState.filter((r) => r.s.tuition.netPriceAvg < net).slice(0, 3) : [];
-      const topHere = own.filter((p) => p.major !== major).sort((a, b) => b.earnings4yr - a.earnings4yr)[0];
-      const majorRankHere = [...own].sort((a, b) => b.earnings4yr - a.earnings4yr).findIndex((p) => p.major === major) + 1;
-      const bestInState = inState.reduce((a, b) => (b.pay > a.pay ? b : a));
-      const comboFaq = faq([
-        years != null && [
-          `Is ${major} at ${s.name} worth the cost?`,
-          `By one simple measure, four years at the average net price (${money(net * 4)}) equals ${years.toFixed(
-            1
-          )} years of a graduate's median salary. Whether that's worth it depends on what you'd pay with your family's income, how much you borrow, and your alternatives; these figures describe past graduates, not a prediction for any one student.`,
-        ],
-        cheapestInState.length >= 1 && [
-          `What are cheaper colleges for ${major} in ${stateName(s.state)}?`,
-          `By average net price, the lowest-cost ${stateName(s.state)} options for ${major} are ${cheapestInState
-            .map((r) => `${r.s.name} (${money(r.s.tuition.netPriceAvg)} a year; graduates earn ${money(r.pay)})`)
-            .join(", ")}.`,
-        ],
-        stateRank !== 1 && [
-          `Where does ${major} pay the most in ${stateName(s.state)}?`,
-          `${bestInState.s.name}, where graduates earned a median of ${money(bestInState.pay)} four years after graduation.`,
-        ],
-        topHere && [
-          `Which major pays the most at ${s.name}?`,
-          majorRankHere === 1
-            ? `${major} does. The next highest-paid major with federal data is ${topHere.major}, at ${money(topHere.earnings4yr)}.`
-            : `${topHere.major}, at a median of ${money(topHere.earnings4yr)}. ${major} ranks ${ordinal(majorRankHere)} of ${own.length} majors at the college with salary data.`,
-        ],
-      ]);
 
       const band = `<p class="crumbs"><a href="/colleges/">Colleges</a> › <a href="${statePath(s.state)}">${esc(stateName(s.state))}</a> › ${schoolLink}</p>
 <h1>${esc(major)} at ${esc(s.name)}</h1>
@@ -1311,7 +1273,6 @@ ${stats(figures)}
         .join("")}</tbody>
 </table></div>
 
-${comboFaq.html}
 
 ${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with other schools.`, `/?t=${encodeURIComponent(s.id)}#calculator`)}
 
@@ -1350,7 +1311,6 @@ ${
               [s.name, schoolPath(s)],
               [major, path],
             ]),
-            comboFaq.ld,
           ].filter(Boolean),
         })
       );

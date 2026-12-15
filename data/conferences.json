@@ -1,0 +1,671 @@
+{
+ "_about": "Athletic conference of each school, by College Scorecard unitid, for the Conference filter on /colleges/ and each major's page (/majors/<major>/). One conference per school: its primary all-sports conference for 2026-27 (football-only and single-sport memberships are not counted). Schools moving conferences in 2027 are listed where they play in 2026-27. Check with scripts/check-conferences.mjs.",
+ "season": "2026-27",
+ "asOf": "2026-12-14",
+ "sources": [
+  "https://en.wikipedia.org/wiki/List_of_NCAA_Division_I_institutions",
+  "Conference and school athletics announcements (Metro Conference rebrand, May 2026; United Athletic Conference rebrand and Little Rock addition, July 2026)",
+  "https://nescac.com/",
+  "https://uaasports.info/"
+ ],
+ "notInData": [
+  "Davidson College (A-10)",
+  "Norfolk State University (MEAC)",
+  "San Jose State University (Mountain West)",
+  "United States Air Force Academy (Mountain West)",
+  "United States Military Academy (Patriot League)",
+  "United States Naval Academy (Patriot League)"
+ ],
+ "conferences": [
+  {
+   "id": "sec",
+   "label": "SEC",
+   "name": "Southeastern Conference",
+   "group": "Power 4",
+   "members": [
+    [100858, "Auburn University"],
+    [159391, "Louisiana State University and Agricultural & Mechanical College"],
+    [176080, "Mississippi State University"],
+    [228723, "Texas A&M University-College Station"],
+    [100751, "The University of Alabama"],
+    [221759, "The University of Tennessee-Knoxville"],
+    [228778, "The University of Texas at Austin"],
+    [106397, "University of Arkansas"],
+    [134130, "University of Florida"],
+    [139959, "University of Georgia"],
+    [157085, "University of Kentucky"],
+    [176017, "University of Mississippi"],
+    [178396, "University of Missouri-Columbia"],
+    [207500, "University of Oklahoma-Norman Campus"],
+    [218663, "University of South Carolina-Columbia"],
+    [221999, "Vanderbilt University"]
+   ]
+  },
+  {
+   "id": "big-ten",
+   "label": "Big Ten",
+   "name": "Big Ten Conference",
+   "group": "Power 4",
+   "members": [
+    [151351, "Indiana University-Bloomington"],
+    [171100, "Michigan State University"],
+    [147767, "Northwestern University"],
+    [204796, "Ohio State University-Main Campus"],
+    [214777, "Pennsylvania State University-Main Campus"],
+    [243780, "Purdue University-Main Campus"],
+    [186380, "Rutgers University-New Brunswick"],
+    [110662, "University of California-Los Angeles"],
+    [145637, "University of Illinois Urbana-Champaign"],
+    [153658, "University of Iowa"],
+    [163286, "University of Maryland-College Park"],
+    [170976, "University of Michigan-Ann Arbor"],
+    [174066, "University of Minnesota-Twin Cities"],
+    [181464, "University of Nebraska-Lincoln"],
+    [209551, "University of Oregon"],
+    [123961, "University of Southern California"],
+    [236948, "University of Washington-Seattle Campus"],
+    [240444, "University of Wisconsin-Madison"]
+   ]
+  },
+  {
+   "id": "big-12",
+   "label": "Big 12",
+   "name": "Big 12 Conference",
+   "group": "Power 4",
+   "members": [
+    [104151, "Arizona State University Campus Immersion"],
+    [223232, "Baylor University"],
+    [230038, "Brigham Young University"],
+    [153603, "Iowa State University"],
+    [155399, "Kansas State University"],
+    [207388, "Oklahoma State University-Main Campus"],
+    [228875, "Texas Christian University"],
+    [229115, "Texas Tech University"],
+    [104179, "University of Arizona"],
+    [132903, "University of Central Florida"],
+    [201885, "University of Cincinnati-Main Campus"],
+    [126614, "University of Colorado Boulder"],
+    [225511, "University of Houston"],
+    [155317, "University of Kansas"],
+    [230764, "University of Utah"],
+    [238032, "West Virginia University"]
+   ]
+  },
+  {
+   "id": "acc",
+   "label": "ACC",
+   "name": "Atlantic Coast Conference",
+   "group": "Power 4",
+   "members": [
+    [164924, "Boston College"],
+    [217882, "Clemson University"],
+    [198419, "Duke University"],
+    [134097, "Florida State University"],
+    [139755, "Georgia Institute of Technology-Main Campus"],
+    [199193, "North Carolina State University at Raleigh"],
+    [228246, "Southern Methodist University"],
+    [243744, "Stanford University"],
+    [196413, "Syracuse University"],
+    [110635, "University of California-Berkeley"],
+    [157289, "University of Louisville"],
+    [135726, "University of Miami"],
+    [199120, "University of North Carolina at Chapel Hill"],
+    [152080, "University of Notre Dame"],
+    [215293, "University of Pittsburgh-Pittsburgh Campus"],
+    [234076, "University of Virginia-Main Campus"],
+    [233921, "Virginia Polytechnic Institute and State University"],
+    [199847, "Wake Forest University"]
+   ]
+  },
+  {
+   "id": "american",
+   "label": "American",
+   "name": "American Conference",
+   "group": "Other FBS",
+   "members": [
+    [198464, "East Carolina University"],
+    [133669, "Florida Atlantic University"],
+    [227757, "Rice University"],
+    [216339, "Temple University"],
+    [229027, "The University of Texas at San Antonio"],
+    [160755, "Tulane University of Louisiana"],
+    [100663, "University of Alabama at Birmingham"],
+    [220862, "University of Memphis"],
+    [199139, "University of North Carolina at Charlotte"],
+    [227216, "University of North Texas"],
+    [137351, "University of South Florida"],
+    [207971, "University of Tulsa"],
+    [156125, "Wichita State University"]
+   ]
+  },
+  {
+   "id": "mountain-west",
+   "label": "Mountain West",
+   "name": "Mountain West Conference",
+   "group": "Other FBS",
+   "members": [
+    [104717, "Grand Canyon University"],
+    [228796, "The University of Texas at El Paso"],
+    [110644, "University of California-Davis"],
+    [141574, "University of Hawaii at Manoa"],
+    [182281, "University of Nevada-Las Vegas"],
+    [182290, "University of Nevada-Reno"],
+    [187985, "University of New Mexico-Main Campus"],
+    [240727, "University of Wyoming"]
+   ]
+  },
+  {
+   "id": "sun-belt",
+   "label": "Sun Belt",
+   "name": "Sun Belt Conference",
+   "group": "Other FBS",
+   "members": [
+    [197869, "Appalachian State University"],
+    [106458, "Arkansas State University"],
+    [218724, "Coastal Carolina University"],
+    [139931, "Georgia Southern University"],
+    [139940, "Georgia State University"],
+    [232423, "James Madison University"],
+    [159647, "Louisiana Tech University"],
+    [237525, "Marshall University"],
+    [232982, "Old Dominion University"],
+    [102368, "Troy University"],
+    [160658, "University of Louisiana at Lafayette"],
+    [159993, "University of Louisiana at Monroe"],
+    [102094, "University of South Alabama"],
+    [176372, "University of Southern Mississippi"]
+   ]
+  },
+  {
+   "id": "mac",
+   "label": "MAC",
+   "name": "Mid-American Conference",
+   "group": "Other FBS",
+   "members": [
+    [150136, "Ball State University"],
+    [201441, "Bowling Green State University-Main Campus"],
+    [169248, "Central Michigan University"],
+    [169798, "Eastern Michigan University"],
+    [203517, "Kent State University at Kent"],
+    [204024, "Miami University-Oxford"],
+    [204857, "Ohio University-Main Campus"],
+    [196088, "University at Buffalo"],
+    [200800, "University of Akron Main Campus"],
+    [166629, "University of Massachusetts-Amherst"],
+    [206084, "University of Toledo"],
+    [172699, "Western Michigan University"]
+   ]
+  },
+  {
+   "id": "cusa",
+   "label": "Conference USA",
+   "name": "Conference USA",
+   "group": "Other FBS",
+   "members": [
+    [133951, "Florida International University"],
+    [101480, "Jacksonville State University"],
+    [486840, "Kennesaw State University"],
+    [232557, "Liberty University"],
+    [220978, "Middle Tennessee State University"],
+    [179566, "Missouri State University-Springfield"],
+    [188030, "New Mexico State University-Main Campus"],
+    [227881, "Sam Houston State University"],
+    [130943, "University of Delaware"],
+    [157951, "Western Kentucky University"]
+   ]
+  },
+  {
+   "id": "pac-12",
+   "label": "Pac-12",
+   "name": "Pac-12 Conference",
+   "group": "Other FBS",
+   "members": [
+    [142115, "Boise State University"],
+    [110556, "California State University-Fresno"],
+    [126818, "Colorado State University-Fort Collins"],
+    [235316, "Gonzaga University"],
+    [209542, "Oregon State University"],
+    [122409, "San Diego State University"],
+    [228459, "Texas State University"],
+    [230728, "Utah State University"],
+    [236939, "Washington State University"]
+   ]
+  },
+  {
+   "id": "big-east",
+   "label": "Big East",
+   "name": "Big East Conference",
+   "group": "Other Division I",
+   "members": [
+    [150163, "Butler University"],
+    [181002, "Creighton University"],
+    [144740, "DePaul University"],
+    [131496, "Georgetown University"],
+    [239105, "Marquette University"],
+    [217402, "Providence College"],
+    [186584, "Seton Hall University"],
+    [195809, "St. John's University-New York"],
+    [129020, "University of Connecticut"],
+    [216597, "Villanova University"],
+    [206622, "Xavier University"]
+   ]
+  },
+  {
+   "id": "ivy",
+   "label": "Ivy League",
+   "name": "Ivy League",
+   "group": "Other Division I",
+   "members": [
+    [217156, "Brown University"],
+    [190150, "Columbia University in the City of New York"],
+    [190415, "Cornell University"],
+    [182670, "Dartmouth College"],
+    [166027, "Harvard University"],
+    [186131, "Princeton University"],
+    [215062, "University of Pennsylvania"],
+    [130794, "Yale University"]
+   ]
+  },
+  {
+   "id": "patriot",
+   "label": "Patriot League",
+   "name": "Patriot League",
+   "group": "Other Division I",
+   "members": [
+    [131159, "American University"],
+    [164988, "Boston University"],
+    [211291, "Bucknell University"],
+    [190099, "Colgate University"],
+    [166124, "College of the Holy Cross"],
+    [213385, "Lafayette College"],
+    [213543, "Lehigh University"],
+    [163046, "Loyola University Maryland"]
+   ]
+  },
+  {
+   "id": "a10",
+   "label": "Atlantic 10",
+   "name": "Atlantic 10 Conference",
+   "group": "Other Division I",
+   "members": [
+    [212106, "Duquesne University"],
+    [191241, "Fordham University"],
+    [232186, "George Mason University"],
+    [131469, "George Washington University"],
+    [213367, "La Salle University"],
+    [146719, "Loyola University Chicago"],
+    [215770, "Saint Joseph's University - Philadelphia"],
+    [179159, "Saint Louis University"],
+    [195164, "St Bonaventure University"],
+    [202480, "University of Dayton"],
+    [217484, "University of Rhode Island"],
+    [233374, "University of Richmond"],
+    [234030, "Virginia Commonwealth University"]
+   ]
+  },
+  {
+   "id": "wcc",
+   "label": "West Coast",
+   "name": "West Coast Conference",
+   "group": "Other Division I",
+   "members": [
+    [117946, "Loyola Marymount University"],
+    [121150, "Pepperdine University"],
+    [123554, "Saint Mary's College of California"],
+    [122931, "Santa Clara University"],
+    [236595, "Seattle University"],
+    [127060, "University of Denver"],
+    [209825, "University of Portland"],
+    [122436, "University of San Diego"],
+    [122612, "University of San Francisco"],
+    [120883, "University of the Pacific"]
+   ]
+  },
+  {
+   "id": "mvc",
+   "label": "Missouri Valley",
+   "name": "Missouri Valley Conference",
+   "group": "Other Division I",
+   "members": [
+    [219709, "Belmont University"],
+    [143358, "Bradley University"],
+    [153269, "Drake University"],
+    [145813, "Illinois State University"],
+    [151324, "Indiana State University"],
+    [157401, "Murray State University"],
+    [149222, "Southern Illinois University-Carbondale"],
+    [150534, "University of Evansville"],
+    [145600, "University of Illinois Chicago"],
+    [154095, "University of Northern Iowa"],
+    [152600, "Valparaiso University"]
+   ]
+  },
+  {
+   "id": "caa",
+   "label": "CAA",
+   "name": "Coastal Athletic Association",
+   "group": "Other Division I",
+   "members": [
+    [198136, "Campbell University"],
+    [217819, "College of Charleston"],
+    [212054, "Drexel University"],
+    [198516, "Elon University"],
+    [232265, "Hampton University"],
+    [191649, "Hofstra University"],
+    [185572, "Monmouth University"],
+    [199102, "North Carolina A & T State University"],
+    [167358, "Northeastern University"],
+    [196097, "Stony Brook University"],
+    [164076, "Towson University"],
+    [199218, "University of North Carolina Wilmington"],
+    [231624, "William & Mary"]
+   ]
+  },
+  {
+   "id": "metro",
+   "label": "Metro (formerly MAAC)",
+   "name": "Metro Conference",
+   "group": "Other Division I",
+   "members": [
+    [189705, "Canisius University"],
+    [129242, "Fairfield University"],
+    [191931, "Iona University"],
+    [192703, "Manhattan University"],
+    [192819, "Marist University"],
+    [166850, "Merrimack College"],
+    [163462, "Mount St. Mary's University"],
+    [193973, "Niagara University"],
+    [130226, "Quinnipiac University"],
+    [186283, "Rider University"],
+    [130253, "Sacred Heart University"],
+    [186432, "Saint Peter's University"],
+    [195474, "Siena University"]
+   ]
+  },
+  {
+   "id": "horizon",
+   "label": "Horizon",
+   "name": "Horizon League",
+   "group": "Other Division I",
+   "members": [
+    [202134, "Cleveland State University"],
+    [151111, "Indiana University-Indianapolis"],
+    [147703, "Northern Illinois University"],
+    [157447, "Northern Kentucky University"],
+    [171571, "Oakland University"],
+    [151102, "Purdue University Fort Wayne"],
+    [215655, "Robert Morris University"],
+    [169716, "University of Detroit Mercy"],
+    [240277, "University of Wisconsin-Green Bay"],
+    [240453, "University of Wisconsin-Milwaukee"],
+    [206604, "Wright State University-Main Campus"],
+    [206695, "Youngstown State University"]
+   ]
+  },
+  {
+   "id": "america-east",
+   "label": "America East",
+   "name": "America East Conference",
+   "group": "Other Division I",
+   "members": [
+    [196079, "Binghamton University"],
+    [217165, "Bryant University"],
+    [185828, "New Jersey Institute of Technology"],
+    [196060, "University at Albany"],
+    [161253, "University of Maine"],
+    [163268, "University of Maryland-Baltimore County"],
+    [166513, "University of Massachusetts-Lowell"],
+    [183044, "University of New Hampshire-Main Campus"],
+    [231174, "University of Vermont"]
+   ]
+  },
+  {
+   "id": "asun",
+   "label": "ASUN",
+   "name": "ASUN Conference",
+   "group": "Other Division I",
+   "members": [
+    [156286, "Bellarmine University"],
+    [433660, "Florida Gulf Coast University"],
+    [134945, "Jacksonville University"],
+    [219976, "Lipscomb University"],
+    [199412, "Queens University of Charlotte"],
+    [137546, "Stetson University"],
+    [136172, "University of North Florida"],
+    [138354, "University of West Florida"]
+   ]
+  },
+  {
+   "id": "big-sky",
+   "label": "Big Sky",
+   "name": "Big Sky Conference",
+   "group": "Other Division I",
+   "members": [
+    [235097, "Eastern Washington University"],
+    [142276, "Idaho State University"],
+    [180461, "Montana State University"],
+    [105330, "Northern Arizona University"],
+    [209807, "Portland State University"],
+    [230603, "Southern Utah University"],
+    [180489, "The University of Montana"],
+    [142285, "University of Idaho"],
+    [127741, "University of Northern Colorado"],
+    [230171, "Utah Tech University"],
+    [230782, "Weber State University"]
+   ]
+  },
+  {
+   "id": "big-south",
+   "label": "Big South",
+   "name": "Big South Conference",
+   "group": "Other Division I",
+   "members": [
+    [217688, "Charleston Southern University"],
+    [198561, "Gardner-Webb University"],
+    [198695, "High Point University"],
+    [232566, "Longwood University"],
+    [218539, "Presbyterian College"],
+    [233277, "Radford University"],
+    [199111, "University of North Carolina Asheville"],
+    [218742, "University of South Carolina-Upstate"],
+    [218964, "Winthrop University"]
+   ]
+  },
+  {
+   "id": "big-west",
+   "label": "Big West",
+   "name": "Big West Conference",
+   "group": "Other Division I",
+   "members": [
+    [110361, "California Baptist University"],
+    [110422, "California Polytechnic State University-San Luis Obispo"],
+    [110486, "California State University-Bakersfield"],
+    [110565, "California State University-Fullerton"],
+    [110583, "California State University-Long Beach"],
+    [110608, "California State University-Northridge"],
+    [110617, "California State University-Sacramento"],
+    [110653, "University of California-Irvine"],
+    [110671, "University of California-Riverside"],
+    [110680, "University of California-San Diego"],
+    [110705, "University of California-Santa Barbara"],
+    [230737, "Utah Valley University"]
+   ]
+  },
+  {
+   "id": "meac",
+   "label": "MEAC",
+   "name": "Mid-Eastern Athletic Conference",
+   "group": "Other Division I",
+   "members": [
+    [162283, "Coppin State University"],
+    [130934, "Delaware State University"],
+    [131520, "Howard University"],
+    [163453, "Morgan State University"],
+    [199157, "North Carolina Central University"],
+    [218733, "South Carolina State University"],
+    [163338, "University of Maryland Eastern Shore"]
+   ]
+  },
+  {
+   "id": "nec",
+   "label": "NEC",
+   "name": "Northeast Conference",
+   "group": "Other Division I",
+   "members": [
+    [128771, "Central Connecticut State University"],
+    [144005, "Chicago State University"],
+    [184603, "Fairleigh Dickinson University-Metropolitan Campus"],
+    [192323, "Le Moyne College"],
+    [192448, "Long Island University"],
+    [213987, "Mercyhurst University"],
+    [167996, "Stonehill College"],
+    [129941, "University of New Haven"],
+    [197197, "Wagner College"]
+   ]
+  },
+  {
+   "id": "ovc",
+   "label": "Ohio Valley",
+   "name": "Ohio Valley Conference",
+   "group": "Other Division I",
+   "members": [
+    [144892, "Eastern Illinois University"],
+    [177968, "Lindenwood University"],
+    [157386, "Morehead State University"],
+    [179557, "Southeast Missouri State University"],
+    [149231, "Southern Illinois University Edwardsville"],
+    [221838, "Tennessee State University"],
+    [221768, "The University of Tennessee-Martin"],
+    [151306, "University of Southern Indiana"],
+    [149772, "Western Illinois University"]
+   ]
+  },
+  {
+   "id": "socon",
+   "label": "SoCon",
+   "name": "Southern Conference",
+   "group": "Other Division I",
+   "members": [
+    [217864, "Citadel Military College of South Carolina"],
+    [220075, "East Tennessee State University"],
+    [218070, "Furman University"],
+    [140447, "Mercer University"],
+    [102049, "Samford University"],
+    [221847, "Tennessee Technological University"],
+    [221740, "The University of Tennessee-Chattanooga"],
+    [199148, "University of North Carolina at Greensboro"],
+    [234085, "Virginia Military Institute"],
+    [200004, "Western Carolina University"],
+    [218973, "Wofford College"]
+   ]
+  },
+  {
+   "id": "southland",
+   "label": "Southland",
+   "name": "Southland Conference",
+   "group": "Other Division I",
+   "members": [
+    [224554, "East Texas A&M University"],
+    [225399, "Houston Christian University"],
+    [226091, "Lamar University"],
+    [159717, "McNeese State University"],
+    [159966, "Nicholls State University"],
+    [160038, "Northwestern State University of Louisiana"],
+    [160612, "Southeastern Louisiana University"],
+    [228431, "Stephen F Austin State University"],
+    [224147, "Texas A & M University-Corpus Christi"],
+    [227368, "The University of Texas Rio Grande Valley"],
+    [159939, "University of New Orleans"],
+    [225627, "University of the Incarnate Word"]
+   ]
+  },
+  {
+   "id": "summit",
+   "label": "Summit League",
+   "name": "The Summit League",
+   "group": "Other Division I",
+   "members": [
+    [200332, "North Dakota State University-Main Campus"],
+    [207582, "Oral Roberts University"],
+    [219356, "South Dakota State University"],
+    [178402, "University of Missouri-Kansas City"],
+    [181394, "University of Nebraska at Omaha"],
+    [200280, "University of North Dakota"],
+    [219471, "University of South Dakota"],
+    [174914, "University of St Thomas"]
+   ]
+  },
+  {
+   "id": "swac",
+   "label": "SWAC",
+   "name": "Southwestern Athletic Conference",
+   "group": "Other Division I",
+   "members": [
+    [100654, "Alabama A & M University"],
+    [100724, "Alabama State University"],
+    [175342, "Alcorn State University"],
+    [132602, "Bethune-Cookman University"],
+    [133650, "Florida Agricultural and Mechanical University"],
+    [159009, "Grambling State University"],
+    [175856, "Jackson State University"],
+    [176044, "Mississippi Valley State University"],
+    [227526, "Prairie View A & M University"],
+    [160621, "Southern University and A & M College"],
+    [229063, "Texas Southern University"],
+    [106412, "University of Arkansas at Pine Bluff"]
+   ]
+  },
+  {
+   "id": "uac",
+   "label": "UAC (formerly WAC)",
+   "name": "United Athletic Conference",
+   "group": "Other Division I",
+   "members": [
+    [222178, "Abilene Christian University"],
+    [219602, "Austin Peay State University"],
+    [156620, "Eastern Kentucky University"],
+    [228529, "Tarleton State University"],
+    [228769, "The University of Texas at Arlington"],
+    [106245, "University of Arkansas at Little Rock"],
+    [106704, "University of Central Arkansas"],
+    [101879, "University of North Alabama"],
+    [141334, "University of West Georgia"]
+   ]
+  },
+  {
+   "id": "nescac",
+   "label": "NESCAC",
+   "name": "New England Small College Athletic Conference",
+   "group": "Division III",
+   "members": [
+    [164465, "Amherst College"],
+    [160977, "Bates College"],
+    [161004, "Bowdoin College"],
+    [161086, "Colby College"],
+    [128902, "Connecticut College"],
+    [191515, "Hamilton College"],
+    [230959, "Middlebury College"],
+    [130590, "Trinity College"],
+    [168148, "Tufts University"],
+    [130697, "Wesleyan University"],
+    [168342, "Williams College"]
+   ]
+  },
+  {
+   "id": "uaa",
+   "label": "UAA",
+   "name": "University Athletic Association",
+   "group": "Division III",
+   "members": [
+    [165015, "Brandeis University"],
+    [211440, "Carnegie Mellon University"],
+    [201645, "Case Western Reserve University"],
+    [139658, "Emory University"],
+    [193900, "New York University"],
+    [144050, "University of Chicago"],
+    [195030, "University of Rochester"],
+    [179867, "Washington University in St Louis"]
+   ]
+  }
+ ]
+}

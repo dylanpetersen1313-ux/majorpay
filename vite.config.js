@@ -54,8 +54,9 @@ function landingStats() {
 function seoPages() {
   const dataFile = resolve(root, 'public/salaries.json')
   const imagesFile = resolve(root, 'data/college-images.json')
-  const load = () =>
-    renderSite(JSON.parse(readFileSync(dataFile, 'utf8')), JSON.parse(readFileSync(imagesFile, 'utf8')))
+  const conferencesFile = resolve(root, 'data/conferences.json')
+  const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
+  const load = () => renderSite(read(dataFile), read(imagesFile), read(conferencesFile))
   let outDir = 'dist'
   return {
     name: 'seo-pages',
