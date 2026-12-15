@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import stats from "virtual:landing-stats";
 import SiteNav from "../components/SiteNav";
@@ -8,21 +7,9 @@ import { SalaryDataProvider, useSalaryDataStatus } from "../lib/SalaryDataContex
 import { formatMoney } from "../lib/format";
 import { CONTACT_EMAIL, TIKTOK_HANDLE, TIKTOK_URL } from "../lib/contact";
 
-const EASE = [0.22, 1, 0.36, 1];
-
-// Gentle fade-up as a block scrolls into view. Nothing else moves.
-function Reveal({ children, delay = 0, className = "" }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, ease: EASE, delay }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+// A plain block. Everything on the page is visible from the start: no fade-ins.
+function Reveal({ children, className = "" }) {
+  return <div className={className}>{children}</div>;
 }
 
 const sectionTitle = "text-[28px] sm:text-[36px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink";
@@ -69,22 +56,17 @@ function Hero() {
       </section>
 
       <section id="calculator" className="relative px-5 sm:px-8 scroll-mt-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
-          className="max-w-6xl mx-auto -mt-24 sm:-mt-28 relative"
-        >
+        <div className="max-w-6xl mx-auto -mt-24 sm:-mt-28 relative">
           {/* Above the calculator so phone visitors see it without scrolling past the card. */}
           <a
             href="#data"
-            className="pulse-attn group mb-4 inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-[15px] font-semibold text-white hover:bg-white/10 hover:border-white/50 transition-colors"
+            className="group mb-4 inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-[15px] font-semibold text-white hover:bg-white/10 hover:border-white/50 transition-colors"
           >
             About the data: U.S. government sources
             <ArrowDown size={16} className="transition-transform group-hover:translate-y-0.5" />
           </a>
           <CalculatorLoader />
-        </motion.div>
+        </div>
       </section>
     </>
   );
@@ -247,7 +229,7 @@ function Methodology() {
               Why not just Google it?
             </h2>
           </Reveal>
-          <Reveal delay={0.05} className="space-y-5 text-[16px] leading-relaxed text-white/70 max-w-[62ch]">
+          <Reveal className="space-y-5 text-[16px] leading-relaxed text-white/70 max-w-[62ch]">
             <p>
               Search a school's cost and you usually get its sticker price, often for a different year than the next school you look up. Sticker
               price is what almost nobody on aid pays. What a family actually pays depends on income, and that net price is rarely easy to find
@@ -286,7 +268,7 @@ function FinalCta() {
             pays.
           </p>
         </Reveal>
-        <Reveal delay={0.05} className="lg:justify-self-end">
+        <Reveal className="lg:justify-self-end">
           <a
             href="#calculator"
             className="group inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-[15px] font-semibold text-forest hover:bg-mint transition-colors"

@@ -71,7 +71,7 @@ function SalaryCostBars({ salary, annualCost }) {
             <span className="text-[13px] text-muted truncate">{r.name}</span>
             <div className="flex items-center gap-2.5 min-w-0">
               <div
-                className={`h-3 shrink-0 ${r.color} transition-[width] duration-500 ease-out`}
+                className={`h-3 shrink-0 ${r.color}`}
                 style={{ width: `max(4px, calc((100% - 5.5rem) * ${r.value / max}))` }}
               />
               <span className="text-[13px] font-medium text-ink tabular whitespace-nowrap">{formatMoney(r.value)}</span>

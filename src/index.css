@@ -96,14 +96,9 @@ body {
     linear-gradient(180deg, var(--color-forest-2) 0%, var(--color-forest) 60%, #09251b 100%);
 }
 
-/* Loading placeholder shimmer. */
-@keyframes tv-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
+/* Loading placeholder: a plain grey block, no shimmer. */
 .skeleton {
   background: var(--color-canvas-2);
-  animation: tv-pulse 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,27 +112,3 @@ body {
   }
 }
 
-/* "About the data" button (on the dark hero): a slow mint glow to draw the
-   eye. Still for reduced motion. */
-@keyframes data-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(182, 240, 205, 0.45);
-    border-color: var(--color-mint);
-  }
-  70% {
-    box-shadow: 0 0 0 9px rgba(182, 240, 205, 0);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(182, 240, 205, 0);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-}
-.pulse-attn {
-  animation: data-pulse 2s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pulse-attn {
-    animation: none;
-  }
-}
