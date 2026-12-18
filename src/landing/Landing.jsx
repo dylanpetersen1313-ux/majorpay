@@ -197,9 +197,11 @@ function Methodology() {
 
           <Reveal className="mt-16">
             <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-ink">Why you can rely on these numbers</h3>
-            <ul className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+            {/* No column gap: each item pads its own right side instead, so the
+                rules above a row join into one unbroken line. */}
+            <ul className="mt-6 grid gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
               {TRUST.map(({ title, body }) => (
-                <li key={title} className="border-t border-line pt-4">
+                <li key={title} className="border-t border-line pt-4 sm:pr-10">
                   <p className="text-[15.5px] font-semibold text-ink">{title}</p>
                   <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{body}</p>
                 </li>
@@ -291,9 +293,7 @@ function FinalCta() {
           </p>
         </Reveal>
       </div>
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="border-t border-white/10" />
-      </div>
+      <div className="border-t border-white/10" />
     </section>
   );
 }
