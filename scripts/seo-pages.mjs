@@ -1395,13 +1395,13 @@ ${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residen
 ${
   peers.length
     ? `<h2>${esc(major)} at other ${esc(stateName(s.state))} colleges</h2>
-<ul class="links">${peers.map((r) => `<li><a href="${hasCombo(r.s, major) ? comboPath(r.s, major) : schoolPath(r.s)}">${esc(r.s.name)}</a> · ${money(r.pay)}</li>`).join("")}</ul>`
+<ul class="links">${peers.map((r) => `<li><a href="${hasCombo(r.s, major) ? comboPath(r.s, major) : schoolPath(r.s)}">${esc(r.s.name)}</a>&nbsp;·&nbsp;${money(r.pay)}</li>`).join("")}</ul>`
     : ""
 }
 ${
   otherMajors.length
     ? `<h2>Other majors at ${esc(s.name)}</h2>
-<ul class="links">${otherMajors.map((p) => `<li><a href="${comboPath(s, p.major)}">${esc(p.major)}</a> · ${money(p.earnings4yr)}</li>`).join("")}</ul>`
+<ul class="links">${otherMajors.map((p) => `<li><a href="${comboPath(s, p.major)}">${esc(p.major)}</a>&nbsp;·&nbsp;${money(p.earnings4yr)}</li>`).join("")}</ul>`
     : ""
 }
 <p class="note" style="margin-top:24px"><a href="${schoolPath(s)}">All of ${esc(s.name)}</a> · <a href="${majorPath(major)}">${esc(major)} at every college</a></p>
