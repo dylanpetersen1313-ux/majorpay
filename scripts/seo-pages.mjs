@@ -1105,17 +1105,57 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
     );
   }
 
+  // National cost figures for the top of /states/, which ranks for searches
+  // like "average cost of college tuition": answer with the numbers first.
+  const netOf = (list) => list.map((s) => info.get(s.id).net).filter((n) => n != null);
+  const nationalNet = median(netOf(schools));
+  const publicNet = median(netOf(schools.filter((s) => s.control === "Public")));
+  const privateNet = median(netOf(schools.filter((s) => s.control === "Private nonprofit")));
+  const publicSticker = median(
+    schools.filter((s) => s.control === "Public").map((s) => s.tuition?.inStateSticker).filter((n) => n != null)
+  );
+  // Most common price year among colleges, e.g. "26-27" → "2026–27".
+  const yearCounts = new Map();
+  for (const s of schools) if (s.tuition?.priceYear) yearCounts.set(s.tuition.priceYear, (yearCounts.get(s.tuition.priceYear) ?? 0) + 1);
+  const topYear = [...yearCounts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const priceYear = /^\d\d-\d\d$/.test(topYear ?? "") ? `20${topYear.slice(0, 2)}–${topYear.slice(3)}` : null;
+  // Cheapest and priciest states by middle net price (5+ colleges with a price).
+  const stateNets = states
+    .map((st) => ({ st, nets: netOf(byState.get(st)) }))
+    .filter((x) => x.nets.length >= 5)
+    .map((x) => ({ st: x.st, net: median(x.nets) }))
+    .sort((a, b) => a.net - b.net);
+  const cheapest = stateNets[0];
+  const priciest = stateNets[stateNets.length - 1];
+  const stateLink = (x) => `<a href="${statePath(x.st)}">${esc(stateName(x.st))}</a> (${money(x.net)})`;
+
   pages.set(
     "/states/",
     page({
       path: "/states/",
-      title: "Colleges by State: Cost and Salary | Tuition Value",
-      description: `Compare colleges in every state by average net price and graduate salary. Federal College Scorecard and IPEDS data.`,
+      title: `Average Cost of College by State${priceYear ? ` (${priceYear})` : ""} | Tuition Value`,
+      description: `The typical college costs ${money(nationalNet)} a year after grants: ${money(publicNet)} at public colleges, ${money(
+        privateNet
+      )} at private nonprofits. Compare average net price and graduate pay in every state.`,
       generatedAt,
       band: `<p class="crumbs"><a href="/colleges/">Colleges</a></p>
-<h1>Colleges by state</h1>
-<p class="lede">Pick a state to compare every college in it by price, graduate pay and value.</p>`,
+<h1>Average cost of college by state</h1>
+<p class="lede">The typical college costs <strong>${money(nationalNet)} a year</strong> after grants and scholarships${
+        priceYear ? ` (${priceYear})` : ""
+      }. Pick a state to compare every college in it by price, graduate pay and value.</p>`,
       body: `
+${stats([
+  [money(nationalNet), "Typical net price per year, all colleges"],
+  [money(publicNet), "Public colleges, net price"],
+  [money(privateNet), "Private nonprofit colleges, net price"],
+  ...(publicSticker != null ? [[money(publicSticker), "Public in-state sticker price"]] : []),
+])}
+<p class="note">Net price is what students pay on average after grants and scholarships; the sticker price is the published cost before aid. Figures are the middle (median) college in each group.${
+  cheapest && priciest
+    ? ` Among states and territories with at least five colleges, ${stateLink(cheapest)} has the lowest middle net price and ${stateLink(priciest)} the highest.`
+    : ""
+}</p>
+<h2>Cost and salary in every state</h2>
 <div class="table"><table>
 <thead><tr><th>State</th><th class="n st">Colleges</th><th class="n">Middle net price</th><th class="n">Middle typical salary</th></tr></thead>
 <tbody>${states
