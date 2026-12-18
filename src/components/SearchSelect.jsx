@@ -104,7 +104,7 @@ export default function SearchSelect({ options, value, onSelect, placeholder, di
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         disabled={disabled}
-        className="w-full h-11 rounded-lg border border-line-strong bg-paper pl-9 pr-8 text-[15px] text-ink placeholder:text-muted/80 truncate transition-[border-color,box-shadow] hover:border-ink/30 focus:outline-none focus:border-green focus:shadow-[0_0_0_3px_rgba(27,122,79,0.15)] disabled:bg-canvas disabled:text-muted disabled:cursor-not-allowed disabled:hover:border-line-strong"
+        className="w-full h-11 rounded-lg border border-line-strong bg-paper pl-9 pr-8 text-[15px] text-ink placeholder:text-muted truncate transition-[border-color,box-shadow] hover:border-ink/30 focus:outline-none focus:border-green focus:shadow-[0_0_0_3px_rgba(27,122,79,0.15)] disabled:bg-canvas disabled:text-muted disabled:cursor-not-allowed disabled:hover:border-line-strong"
       />
       {!requireQuery && (
         <ChevronDown size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />

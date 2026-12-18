@@ -37,7 +37,7 @@ function Body() {
 function App() {
   return (
     <SalaryDataProvider>
-      <div className="min-h-screen bg-canvas text-ink">
+      <div className="min-h-screen bg-paper text-ink">
         <SiteNav overlay cta={null} />
         <Body />
       </div>

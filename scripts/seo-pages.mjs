@@ -72,7 +72,7 @@ const yearLabel = (y) => (y && /^\d\d-\d\d$/.test(y) ? `20${y.slice(0, 2)}–${y
 
 export const FONT_LINKS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">`;
 
 export const ANALYTICS = `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -1013,8 +1013,7 @@ ${cta(`<strong>Find your price.</strong> Net price depends on family income. Ent
       title: "Colleges: Cost and Salary by Major | Tuition Value",
       description: `Cost and median salary by major for U.S. colleges, from federal College Scorecard and IPEDS data. Browse by state.`,
       generatedAt,
-      band: `<p class="eyebrow">Browse</p>
-<h1>Colleges</h1>
+      band: `<h1>Colleges</h1>
 <p class="lede">Every college with federal salary data, by state. Each page shows the price and the median salary for every major.</p>`,
       body: `
 ${searchBox({ label: "Search colleges", placeholder: "Search by college, abbreviation, city or state" })}
@@ -1075,8 +1074,7 @@ ${LIST_FILTER_SCRIPT}
       title: "Majors: Salary by College | Tuition Value",
       description: `Median salary four years after graduation for ${majorList.length} majors, ranked college by college. Federal College Scorecard data.`,
       generatedAt,
-      band: `<p class="eyebrow">Browse</p>
-<h1>Majors</h1>
+      band: `<h1>Majors</h1>
 <p class="lede">${majorList.length} majors offered at five or more colleges. Each page ranks every college by what its graduates earn four years out.</p>`,
       body: `
 ${searchBox({ label: "Search majors", placeholder: "Search majors" })}
@@ -1219,7 +1217,7 @@ ${cta(`<strong>Compare ${esc(name)} colleges for your family.</strong> Add your 
       band: `<p class="crumbs"><a href="/colleges/">Colleges</a></p>
 <h1>Average cost of college by state</h1>
 <p class="lede">The typical college costs <strong>${money(nationalNet)} a year</strong> after grants and scholarships${
-        priceYear ? ` (${priceYear})` : ""
+        priceYear ? ` <span class="nowrap">(${priceYear})</span>` : ""
       }. Pick a state to compare every college in it by price, graduate pay and value.</p>`,
       body: `
 ${stats([

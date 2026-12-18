@@ -13,7 +13,6 @@ function Reveal({ children, className = "" }) {
 }
 
 const sectionTitle = "text-[28px] sm:text-[36px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink";
-const eyebrow = "text-sm font-medium text-green";
 const textLink = "font-medium text-green underline underline-offset-4 decoration-green/30 hover:decoration-green transition-colors";
 
 /* ------------------------------------------------------------------ */
@@ -33,8 +32,7 @@ function Hero() {
           {/* No entrance animation here: this headline is the page's largest
               paint, and index.html shows the same markup before React loads. */}
           <div>
-            <p className="text-sm font-medium text-mint">College ROI calculator</p>
-            <h1 className="mt-3 text-[40px] sm:text-[60px] font-semibold leading-[1.03] tracking-[-0.045em] max-w-3xl">
+            <h1 className="text-[40px] sm:text-[60px] font-semibold leading-[1.03] tracking-[-0.045em] max-w-3xl">
               Know the price.
               <br />
               <span className="text-mint">Know the payoff.</span>
@@ -149,12 +147,11 @@ const builtDate = stats.generatedAt
 function Methodology() {
   return (
     <>
-      <section id="data" className="bg-canvas scroll-mt-16" aria-labelledby="methodology-title">
+      <section id="data" className="bg-paper scroll-mt-16" aria-labelledby="methodology-title">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-20 sm:pt-28 pb-20 sm:pb-24">
           <Reveal className="grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:items-end">
             <div>
-              <p className={eyebrow}>About the data</p>
-              <h2 id="methodology-title" className={`mt-3 ${sectionTitle} max-w-md`}>
+              <h2 id="methodology-title" className={`${sectionTitle} max-w-md`}>
                 Every number is published by the U.S. government.
               </h2>
             </div>
@@ -303,7 +300,7 @@ function FinalCta() {
 
 export default function Landing() {
   return (
-    <div className="bg-canvas">
+    <div className="bg-paper">
       <SiteNav overlay cta="#calculator" />
       <main>
         <SalaryDataProvider>

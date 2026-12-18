@@ -30,7 +30,7 @@ const COLUMNS = [
 
 export default function Footer({ generatedAt, showCredit = true }) {
   const date = generatedAt
-    ? new Date(generatedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+    ? new Date(generatedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
     : null;
 
   return (
@@ -47,7 +47,7 @@ export default function Footer({ generatedAt, showCredit = true }) {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
             {COLUMNS.map((col, i) => (
               <div key={col.title} className={i === COLUMNS.length - 1 ? "col-span-2 sm:col-span-1" : undefined}>
-                <p className="text-xs font-medium text-white/45">{col.title}</p>
+                <p className="text-xs font-medium text-white/60">{col.title}</p>
                 <ul className="mt-3 space-y-2.5 text-sm">
                   {col.links.map(([text, href, external]) => (
                     <li key={href}>
@@ -65,10 +65,12 @@ export default function Footer({ generatedAt, showCredit = true }) {
             ))}
           </div>
         </div>
-        <p className="mt-12 pt-6 border-t border-white/10 text-xs text-white/45 leading-relaxed max-w-4xl">
-          Data: U.S. Dept. of Education College Scorecard (earnings) and IPEDS (prices).{date && ` Data file built ${date}.`} Not affiliated with the Dept. of
-          Education or any school listed. Informational only, not financial or career advice. Individual pay varies.
-        </p>
+        <div className="mt-12 pt-6 border-t border-white/10">
+          <p className="text-xs text-white/60 leading-relaxed max-w-[58ch]">
+            Data: U.S. Dept. of Education College Scorecard (earnings) and IPEDS (prices).{date && ` Data file built ${date}.`} Not affiliated with the Dept.
+            of Education or any school listed. Informational only, not financial or career advice. Individual pay varies.
+          </p>
+        </div>
       </div>
     </footer>
   );

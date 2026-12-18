@@ -12,6 +12,7 @@ The checklist items below, in date order. New reminders get added here as they c
 | **Thu, Dec 17, 2026** | Once the `/states/` title change is live: URL inspection → Request indexing for `https://tuitionvalue.com/states/`. |
 | **Mon, Dec 21, 2026** | Weekly check of Pages and Performance. Look at the **Pages** tab in Performance, and at what kind of URLs are in "Crawled – currently not indexed". |
 | **Mon, Dec 28, 2026** | Weekly check. Read the result of the Pages validation started Dec 14. Pages report: Google should now know about many more than ~1,100 pages, since the sitemap was read Dec 14. |
+| **Thu, Dec 31, 2026** | Judge the college page change (price-first titles, Tuition & cost / Salaries switch, live Dec 17): clicks and click-through rate on "[college] tuition / cost" searches before vs. after, and that "[college] salary" searches didn't drop. |
 | **Mon, Jan 4, 2027** | Weekly check. Judge the `/states/` title change: clicks for "average cost of college tuition" since Dec 18 (was 0 clicks at position 4.6). Enhancements: the FAQ report should be draining, and Breadcrumbs should be valid. |
 | **Mon, Jan 11, 2027** | **Four-week review.** Pages: indexed compared with 8,500. Performance: compare before/after Dec 14, and the college title change once it has two weeks live. Core Web Vitals: mobile, home page and `/colleges/`. Links. |
 | **Every Monday after** | Pages and Performance. |
@@ -60,8 +61,8 @@ To do:
 - [ ] **Thu, Dec 17, 2026, once the `/states/` change is live:** in Search Console, URL inspection → `https://tuitionvalue.com/states/` → Request indexing, so Google picks up the new title sooner.
 - [ ] **Mon, Jan 4, 2027: judge the `/states/` change.** Performance → filter query "average cost of college tuition" → compare clicks and click-through rate from Dec 18 on with Dec 13–17 (0 clicks). Also check the position didn't drop.
 - [ ] **Mon, Dec 21, 2026: look at the Pages tab** (next to Queries) to see which pages Google shows for these searches.
-- [x] **College page titles now lead with the price (committed Dec 17, 2026; not deployed yet).** Titles went from "[College]: Cost and Salary by Major" to "[College] Tuition & Cost: $X/yr After Aid", and descriptions give the sticker and after-aid prices. The full query list on Dec 17 showed most searches are "[college] tuition / cost / per year" (Northwestern and Purdue alone have about 40 versions each). The same commit makes college pages open on a "Tuition & cost" view with a switch to "Salaries by major" (`#salaries` opens salaries directly). The sticker price in the data is the full cost of attendance, so no figure is labeled "tuition" alone.
-- [ ] **Two weeks after the college page change goes live: judge it.** Performance → Queries, filter to "tuition" and "cost": clicks and click-through rate before and after. Also check "[college] salary" searches didn't drop.
+- [x] **College page titles now lead with the price (live Dec 17, 2026).** Titles went from "[College]: Cost and Salary by Major" to "[College] Tuition & Cost: $X/yr After Aid", and descriptions give the sticker and after-aid prices. The full query list on Dec 17 showed most searches are "[college] tuition / cost / per year" (Northwestern and Purdue alone have about 40 versions each). The same commit makes college pages open on a "Tuition & cost" view with a switch to "Salaries by major" (`#salaries` opens salaries directly). The sticker price in the data is the full cost of attendance, so no figure is labeled "tuition" alone.
+- [ ] **Thu, Dec 31, 2026: judge the college page change (live Dec 17).** Performance → Queries, filter to "tuition" and "cost": clicks and click-through rate before and after. Also check "[college] salary" searches didn't drop.
 - [ ] **Click-through rate:** find pages with high impressions but low clicks. Usually the title or description is the thing to improve.
 - [ ] **Average position 8–20:** these pages are close to page 1, so they're the cheapest wins.
 - [ ] **Mon, Jan 11, 2027: compare before and after Dec 14.** This shows the effect of removing the FAQs and the guides.
@@ -91,6 +92,8 @@ To do:
 - **The one number to watch most:** indexed pages compared with the roughly 8,500 the site publishes.
 
 ## Design ideas (from the UI review)
+
+- **Dec 17, 2026 (live):** Impeccable installed (design checks on; `PRODUCT.md` describes the site). Tidy-up pass on every page type, then removed AI-looking patterns: Public Sans (the U.S. government typeface) with Source Serif headings instead of Inter, white background instead of cream, readable line widths, darker faint text. To rerun the scan: `.claude/skills/impeccable/scripts/impeccable detect <url>`.
 
 Most important first. These were judged at phone width only.
 
