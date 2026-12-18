@@ -111,8 +111,10 @@ export function siteFooter(generatedAt) {
 <div><p>Contact</p><ul><li><a href="mailto:tuitionvalue@gmail.com">tuitionvalue@gmail.com</a></li><li><a href="https://www.tiktok.com/@tuitionvalue" target="_blank" rel="noopener noreferrer">TikTok @tuitionvalue</a></li></ul></div>
 </div>
 </div>
-<p class="fine">Data: U.S. Dept. of Education College Scorecard (earnings) and IPEDS (prices).${built} Not affiliated with the Dept. of Education or any school listed. Informational only, not financial or career advice. Individual pay varies.</p>
 </div>
+<div class="fine-band"><div class="wrap">
+<p class="fine">Data: U.S. Dept. of Education College Scorecard (earnings) and IPEDS (prices).${built} Not affiliated with the Dept. of Education or any school listed. Informational only, not financial or career advice. Individual pay varies.</p>
+</div></div>
 </footer>`;
 }
 

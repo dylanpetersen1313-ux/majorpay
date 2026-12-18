@@ -617,15 +617,23 @@ td a:hover {
 .foot-cols a:hover {
   color: #fff;
 }
-.fine {
-  margin: 48px 0 0;
-  padding-top: 24px;
+.site-footer > .wrap {
+  padding-bottom: 48px;
+}
+/* the rule above the fine print runs the full width of the screen */
+.fine-band {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.site-footer .fine-band .wrap {
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+.fine {
+  margin: 0;
   font-size: 12px;
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.6);
-  /* rule spans the page; the text keeps a readable measure */
-  padding-right: max(0px, calc(100% - 58ch));
+  max-width: 58ch;
 }
 
 /* ---------- list page search ---------- */

@@ -35,7 +35,7 @@ export default function Footer({ generatedAt, showCredit = true }) {
 
   return (
     <footer className="on-dark relative bg-[#09251b] text-white">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-10">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-12">
         <div className="grid gap-10 md:grid-cols-[1.3fr_2fr]">
           <div className="max-w-sm">
             <Logo />
@@ -65,7 +65,10 @@ export default function Footer({ generatedAt, showCredit = true }) {
             ))}
           </div>
         </div>
-        <div className="mt-12 pt-6 border-t border-white/10">
+      </div>
+      {/* The rule above the fine print runs the full width of the screen. */}
+      <div className="border-t border-white/10">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-10">
           <p className="text-xs text-white/60 leading-relaxed max-w-[58ch]">
             Data: U.S. Dept. of Education College Scorecard (earnings) and IPEDS (prices).{date && ` Data file built ${date}.`} Not affiliated with the Dept.
             of Education or any school listed. Informational only, not financial or career advice. Individual pay varies.
