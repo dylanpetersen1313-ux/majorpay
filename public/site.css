@@ -1008,6 +1008,22 @@ td a:hover {
 .map-states rect {
   transition: fill 0.3s;
 }
+/* Conference filter: states outside the picked conference(s) go pale */
+.map-states a.off path,
+.map-states a.off circle,
+.map-states a.off rect {
+  fill: var(--canvas-2);
+}
+.map-states a.off text {
+  fill: var(--muted);
+}
+.map-filter-note {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
 .map-legend p {
   margin: 16px 0 8px;
   font-size: 13px;

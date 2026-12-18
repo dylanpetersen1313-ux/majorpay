@@ -352,7 +352,7 @@ function stateMap(rows) {
     )
     .join("");
 
-  return `<section class="map" data-hide-on-search aria-label="Map of colleges by state">
+  return `<section class="map" data-hide-on-text-search aria-label="Map of colleges by state">
 <div class="map-controls">
 <div class="seg" role="group" aria-label="Color the map by">${Object.entries(MAP_METRICS)
     .map(([key, [short]]) => `<button type="button" data-metric="${key}" aria-pressed="${key === "net"}">${short}</button>`)
@@ -360,6 +360,7 @@ function stateMap(rows) {
 ${Object.entries(MAP_METRICS)
   .map(([key, [, , note]]) => `<p class="map-note" data-note="${key}"${key === "net" ? "" : " hidden"}>${note}</p>`)
   .join("")}
+<p class="map-filter-note" aria-live="polite" hidden></p>
 </div>
 <figure class="map-fig">
 <svg viewBox="${MAP_VIEWBOX}" role="group" aria-label="U.S. states. Select a state to see its colleges.">
@@ -420,6 +421,31 @@ ${Object.entries(MAP_METRICS)
       if (current) show(current);
     })
   );
+  // Conference filter: keep only the states with a college in the picked
+  // conference(s) in color, and bring the map into view.
+  const stateLinks = [...map.querySelectorAll(".map-states a")];
+  const filterNote = map.querySelector(".map-filter-note");
+  (window.listFilterHooks = window.listFilterHooks || []).push((confs) => {
+    const on = new Set();
+    if (confs.length)
+      document.querySelectorAll("[data-item][data-conf]").forEach((el) => {
+        if (!el.dataset.conf.split(" ").some((c) => confs.includes(c))) return;
+        const h = el.closest("[data-group]") && el.closest("[data-group]").querySelector("h2[id]");
+        if (h) on.add(h.id.toUpperCase());
+      });
+    stateLinks.forEach((a) => a.classList.toggle("off", confs.length > 0 && !on.has(a.dataset.st)));
+    map.classList.toggle("filtered", confs.length > 0);
+    const names = [...document.querySelectorAll("[data-conf-filter] input:checked")].map((b) => b.parentElement.textContent.trim());
+    const list = names.length > 2 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names.join(" and ");
+    filterNote.hidden = !confs.length;
+    filterNote.textContent = confs.length ? "Highlighted: the " + on.size + (on.size === 1 ? " state" : " states") + " with " + list + " colleges." : "";
+    if (!confs.length) return;
+    requestAnimationFrame(() => {
+      if (map.hidden) return;
+      const r = map.getBoundingClientRect();
+      if (r.top > innerHeight - 160 || r.bottom < 80) map.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+  });
 })();
 </script>`;
 }
@@ -479,6 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const items = [...document.querySelectorAll("[data-item]")];
   const groups = [...document.querySelectorAll("[data-group]")];
   const hideWhileFiltering = [...document.querySelectorAll("[data-hide-on-search]")];
+  const hideWhileTyping = [...document.querySelectorAll("[data-hide-on-text-search]")];
   const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   const keys = items.map((el) => norm(el.dataset.q || ""));
   const confsOf = items.map((el) => (el.dataset.conf || "").split(" ").filter(Boolean));
@@ -496,6 +523,7 @@ document.addEventListener("DOMContentLoaded", () => {
     groups.forEach((g) => { g.hidden = !g.querySelector("[data-item]:not([hidden])"); });
     const active = words.length > 0 || confs.length > 0;
     hideWhileFiltering.forEach((el) => { el.hidden = active; });
+    hideWhileTyping.forEach((el) => { el.hidden = words.length > 0; });
     if (cf) {
       cf.classList.toggle("active", confs.length > 0);
       cf.querySelector("[data-conf-count]").textContent = confs.length ? "(" + confs.length + ")" : "";
