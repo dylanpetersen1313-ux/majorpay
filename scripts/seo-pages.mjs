@@ -363,11 +363,15 @@ ${Object.entries(MAP_METRICS)
 <p class="map-filter-note" aria-live="polite" hidden></p>
 </div>
 <figure class="map-fig">
+<div class="map-view">
+<div class="map-zoom" role="group" aria-label="Zoom the map"><button type="button" data-zoom="in" aria-label="Zoom in"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-zoom="out" aria-label="Zoom out" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button type="button" data-zoom="reset" aria-label="Show the whole map" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <svg viewBox="${MAP_VIEWBOX}" role="group" aria-label="U.S. states. Select a state to see its colleges.">
 <g class="map-states" stroke="#ffffff" stroke-width="1" stroke-linejoin="round">${shapes}${dc}${territories}</g>
 <path d="${INSET_LINES}" fill="none" stroke="#cfcabe" stroke-width="1.5" aria-hidden="true"/>
 <path class="map-hl" d="" fill="none" stroke="#17201b" stroke-width="2" stroke-linejoin="round" pointer-events="none" aria-hidden="true"/>
 </svg>
+<p class="map-drag-hint" hidden>Drag to move the map</p>
+</div>
 <figcaption>${legends}</figcaption>
 </figure>
 <div class="map-readout" aria-live="polite"><p class="map-hint"><span class="wide">Hover over a state to see its numbers. Click it to see its colleges.</span><span class="narrow">Tap a state to see its colleges.</span></p></div>
@@ -421,6 +425,46 @@ ${Object.entries(MAP_METRICS)
       if (current) show(current);
     })
   );
+  // Zoom: buttons step the SVG viewBox in or out around the middle of the
+  // current view; when zoomed in, drag (mouse or finger) moves the view.
+  // A drag never counts as a click on the state under it.
+  const svg = map.querySelector(".map-view > svg");
+  const base = svg.getAttribute("viewBox").split(" ").map(Number);
+  const zoomBtns = Object.fromEntries([...map.querySelectorAll("[data-zoom]")].map((b) => [b.dataset.zoom, b]));
+  const dragHint = map.querySelector(".map-drag-hint");
+  const STEPS = [1, 1.6, 2.6, 4, 6];
+  let step = 0, cx = base[0] + base[2] / 2, cy = base[1] + base[3] / 2;
+  function view() {
+    const k = STEPS[step], w = base[2] / k, h = base[3] / k;
+    cx = Math.min(Math.max(cx, base[0] + w / 2), base[0] + base[2] - w / 2);
+    cy = Math.min(Math.max(cy, base[1] + h / 2), base[1] + base[3] - h / 2);
+    svg.setAttribute("viewBox", [cx - w / 2, cy - h / 2, w, h].map((v) => v.toFixed(1)).join(" "));
+    zoomBtns.in.disabled = step === STEPS.length - 1;
+    zoomBtns.out.disabled = zoomBtns.reset.disabled = step === 0;
+    map.classList.toggle("zoomed", step > 0);
+    dragHint.hidden = step === 0;
+  }
+  zoomBtns.in.addEventListener("click", () => { step = Math.min(step + 1, STEPS.length - 1); view(); });
+  zoomBtns.out.addEventListener("click", () => { step = Math.max(step - 1, 0); view(); });
+  zoomBtns.reset.addEventListener("click", () => { step = 0; view(); });
+  let drag = null, moved = false;
+  svg.addEventListener("pointerdown", (e) => {
+    if (step === 0 || e.button > 0) return;
+    drag = { x: e.clientX, y: e.clientY, cx, cy, per: base[2] / STEPS[step] / svg.getBoundingClientRect().width };
+    moved = false;
+  });
+  addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!moved) { moved = true; svg.setPointerCapture && svg.setPointerCapture(e.pointerId); map.classList.add("dragging"); }
+    cx = drag.cx - dx * drag.per; cy = drag.cy - dy * drag.per;
+    view();
+  });
+  const endDrag = () => { drag = null; map.classList.remove("dragging"); };
+  addEventListener("pointerup", endDrag);
+  addEventListener("pointercancel", endDrag);
+  svg.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   // Conference filter: keep only the states with a college in the picked
   // conference(s) in color, and bring the map into view.
   const stateLinks = [...map.querySelectorAll(".map-states a")];

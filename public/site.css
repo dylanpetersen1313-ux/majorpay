@@ -994,10 +994,81 @@ td a:hover {
 .map-fig {
   margin: 0;
 }
-.map-fig svg {
+.map-view > svg {
   display: block;
   width: 100%;
   height: auto;
+}
+/* zoom: buttons over the top-right corner; the map is clipped to its box */
+.map-view {
+  position: relative;
+  overflow: hidden;
+}
+.map-view > svg * {
+  vector-effect: non-scaling-stroke;
+}
+.map.zoomed .map-view > svg {
+  touch-action: none; /* a finger drag moves the map instead of the page */
+  cursor: grab;
+}
+.map.dragging .map-view > svg,
+.map.dragging .map-states a {
+  cursor: grabbing;
+}
+.map-zoom {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+}
+.map-zoom button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.map-zoom button + button {
+  border-top: 1px solid var(--line);
+}
+.map-zoom button:hover:not(:disabled) {
+  background: var(--canvas);
+}
+.map-zoom button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.map-zoom button:disabled {
+  color: var(--line-strong);
+  cursor: default;
+}
+.map-drag-hint {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+.map-drag-hint[hidden] {
+  display: none;
+}
+@media (max-width: 640px) {
+  .map-zoom button {
+    width: 44px;
+    height: 44px;
+  }
 }
 .map-states a {
   cursor: pointer;
