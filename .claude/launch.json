@@ -4,9 +4,34 @@
     {
       "name": "site",
       "runtimeExecutable": "/Users/dylanpetersen/.local/node/bin/npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"],
-      "env": { "PATH": "/Users/dylanpetersen/.local/node/bin:/usr/bin:/bin" },
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "env": {
+        "PATH": "/Users/dylanpetersen/.local/node/bin:/usr/bin:/bin"
+      },
       "port": 5173
+    },
+    {
+      "name": "preview",
+      "runtimeExecutable": "/Users/dylanpetersen/.local/node/bin/npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "env": {
+        "PATH": "/Users/dylanpetersen/.local/node/bin:/usr/bin:/bin"
+      },
+      "port": 4173
     }
   ]
 }

@@ -205,6 +205,30 @@ const BACK_TO_TOP = `<button type="button" class="to-top" aria-label="Back to to
 })();
 </script>`;
 
+// Cost / Salaries switch on college pages. Without JS both views show, one
+// after the other. #salaries in the URL opens the salaries view.
+const VIEW_SWITCH_SCRIPT = `<script>
+(() => {
+  const sw = document.querySelector("[data-view-switch]");
+  const views = [...document.querySelectorAll("[data-view]")];
+  if (!sw || views.length < 2) return;
+  const show = (name, scroll) => {
+    for (const v of views) v.hidden = v.dataset.view !== name;
+    for (const b of sw.querySelectorAll("[data-view-btn]")) b.setAttribute("aria-pressed", String(b.dataset.viewBtn === name));
+    history.replaceState(null, "", location.pathname + location.search + (name === "cost" ? "" : "#" + name));
+    if (scroll) sw.scrollIntoView({ block: "start" });
+  };
+  sw.hidden = false;
+  for (const b of document.querySelectorAll(".view-next [data-view-btn]")) b.hidden = false;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-view-btn]");
+    if (b) show(b.dataset.viewBtn, !sw.contains(b));
+  });
+  addEventListener("hashchange", () => show(location.hash === "#salaries" ? "salaries" : "cost", false));
+  show(location.hash === "#salaries" ? "salaries" : "cost", false);
+})();
+</script>`;
+
 const SHARE_SCRIPT = `<script>
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-share]");
@@ -644,7 +668,12 @@ export function renderSite(rawData, images = {}, conferenceData = null) {
     if (isPublic && t?.outOfStateSticker != null && t.outOfStateSticker !== t.inStateSticker) figures.push([money(t.outOfStateSticker), "Out-of-state sticker price"]);
     if (!isPublic && t?.inStateSticker != null) figures.push([money(t.inStateSticker), "Sticker price per year"]);
     if (annual != null) figures.push([money(annual * 4), `Four years at ${t?.netPriceAvg != null ? "average net price" : "that price"}`]);
-    if (medianPay != null) figures.push([money(medianPay), "Typical major's median salary, year 4", true]);
+    // Salary figures live in their own view (see VIEW_SWITCH_SCRIPT).
+    const payFigures = [];
+    if (medianPay != null) payFigures.push([money(medianPay), "Typical major's median salary, year 4", true]);
+    if (programs.length > 1) payFigures.push([money(top.earnings4yr), `Highest: ${top.major}`]);
+    if (programs.length) payFigures.push([num(programs.length), `${programs.length === 1 ? "Major" : "Majors"} with salary data`]);
+    const costSummary = [];
 
     const summary = [];
     if (programs.length) {
@@ -679,12 +708,14 @@ export function renderSite(rawData, images = {}, conferenceData = null) {
       }
     }
     if (t?.netPriceAvg != null)
-      summary.push(
+      costSummary.push(
         `Families on financial aid paid an average of ${money(t.netPriceAvg)} a year after grants and scholarships${
           t.inStateSticker != null ? `, compared with a sticker price of ${money(t.inStateSticker)}${isPublic ? " in-state" : ""}` : ""
         }.`
       );
-    else if (!t) summary.push(`Price data for ${esc(s.name)} isn't available in the federal files, so only salaries are shown.`);
+    else if (t?.inStateSticker != null)
+      costSummary.push(`${esc(s.name)}'s sticker price is ${money(t.inStateSticker)} a year${isPublic ? " in-state" : ""} before financial aid.`);
+    else if (!t) costSummary.push(`Price data for ${esc(s.name)} isn't available in the federal files, so only salaries are shown.`);
 
     const incomeRows =
       t?.netPriceByIncome &&
@@ -722,7 +753,32 @@ export function renderSite(rawData, images = {}, conferenceData = null) {
           ? `${top.major} graduates earn a median ${money(top.earnings4yr)}`
           : `median salaries for ${programs.length} majors, up to ${money(top.earnings4yr)}`
       );
-    const description = `${s.name} (${s.city}, ${s.state}) cost and salary by major: ${descBits.join(", ")}. Federal College Scorecard and IPEDS data.`;
+    // Most searches that find college pages are "[college] tuition / cost per
+    // year", so the title and description lead with the price. The sticker
+    // price is the full cost of attendance, so it's never called "tuition".
+    const sticker = t?.inStateSticker ?? null;
+    const outSticker = isPublic && t?.outOfStateSticker != null && t.outOfStateSticker !== sticker ? t.outOfStateSticker : null;
+    const titlePrice =
+      t?.netPriceAvg != null
+        ? `${money(t.netPriceAvg)}/yr After Aid`
+        : sticker != null
+          ? `${money(sticker)}/yr${isPublic ? " In-State" : ""}`
+          : null;
+    const title = titlePrice
+      ? `${schoolTitle(s)} Tuition & Cost: ${titlePrice}`
+      : `${schoolTitle(s)}: Cost and Salary by Major | Tuition Value`;
+    const priceBits = [];
+    if (sticker != null)
+      priceBits.push(
+        `${s.name} costs ${money(sticker)} a year${isPublic ? " in-state" : ""}${outSticker != null ? ` (${money(outSticker)} out-of-state)` : ""} before aid in ${priceYear}`
+      );
+    if (t?.netPriceAvg != null)
+      priceBits.push(`${sticker != null ? "families on aid pay" : `families on aid at ${s.name} pay`} ${money(t.netPriceAvg)} on average`);
+    const description = priceBits.length
+      ? `${priceBits.join(", but ")}. See your price by family income${
+          programs.length ? ` and graduate salaries for ${programs.length} ${programs.length === 1 ? "major" : "majors"}` : ""
+        }.`
+      : `${s.name} (${s.city}, ${s.state}) cost and salary by major: ${descBits.join(", ")}. Federal College Scorecard and IPEDS data.`;
 
     const band = `<div class="hero-grid${img ? " has-photo" : ""}">
 <div>
@@ -734,21 +790,12 @@ ${shareButton()}
 ${img ? photo(s, img) : ""}
 </div>`;
 
-    const body = `
+    // Two views on one page: tuition and cost first (what most searchers
+    // want), salaries one tap away. Both stay in the HTML so search engines
+    // read them; VIEW_SWITCH_SCRIPT hides the inactive one.
+    const costHtml = `
 ${figures.length ? stats(figures) : ""}
-<div class="summary">${summary.map((p) => `<p>${p}</p>`).join("\n")}</div>
-
-${
-  programs.length
-    ? `<h2>Salary by major</h2>
-<p class="note">Median annual earnings four years after graduation. "Vs. national" compares each program with the median for that major across all colleges.</p>
-<div class="table"><table>
-<thead><tr><th>Major</th><th class="barcell"></th><th class="n">Salary, year 4</th><th class="n">Vs. national</th></tr></thead>
-<tbody>${majorRows}</tbody>
-</table></div>`
-    : ""
-}
-
+${costSummary.length ? `<div class="summary">${costSummary.map((p) => `<p>${p}</p>`).join("\n")}</div>` : ""}
 ${
   incomeRows && incomeRows.length
     ? `<h2>Cost by family income</h2>
@@ -761,9 +808,40 @@ ${
 </table></div>`
     : ""
 }
+${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with up to four other schools.`, `/?t=${encodeURIComponent(s.id)}#calculator`)}`;
 
+    const payHtml = programs.length
+      ? `
+${stats(payFigures)}
+<div class="summary">${summary.map((p) => `<p>${p}</p>`).join("\n")}</div>
+<h2>Salary by major</h2>
+<p class="note">Median annual earnings four years after graduation. "Vs. national" compares each program with the median for that major across all colleges.</p>
+<div class="table"><table>
+<thead><tr><th>Major</th><th class="barcell"></th><th class="n">Salary, year 4</th><th class="n">Vs. national</th></tr></thead>
+<tbody>${majorRows}</tbody>
+</table></div>`
+      : "";
 
-${cta(`<strong>See what ${esc(s.name)} would cost you.</strong> Add your residency and family income, then compare it with up to four other schools.`, `/?t=${encodeURIComponent(s.id)}#calculator`)}
+    const hasCost = Boolean(t);
+    const views =
+      hasCost && payHtml
+        ? `<div class="seg view-switch" role="group" aria-label="Show" data-view-switch hidden>
+<button type="button" data-view-btn="cost" aria-pressed="true">Tuition &amp; cost</button>
+<button type="button" data-view-btn="salaries" aria-pressed="false">Salaries by major</button>
+</div>
+<section id="cost" data-view="cost" aria-label="Tuition and cost">${costHtml}
+<p class="view-next"><button type="button" data-view-btn="salaries" hidden>See salaries for ${programs.length} ${
+            programs.length === 1 ? "major" : "majors"
+          } at ${esc(s.name)} →</button></p>
+</section>
+<section id="salaries" data-view="salaries" aria-label="Salaries by major">${payHtml}
+<p class="view-next"><button type="button" data-view-btn="cost" hidden>See tuition and cost at ${esc(s.name)} →</button></p>
+</section>
+${VIEW_SWITCH_SCRIPT}`
+        : `${hasCost ? costHtml : ""}${payHtml}${hasCost ? "" : costHtml}`;
+
+    const body = `
+${views}
 
 ${
   nearby.length
@@ -790,7 +868,7 @@ ${
       ]),
     ].filter(Boolean);
 
-    pages.set(path, page({ path, title: `${schoolTitle(s)}: Cost and Salary by Major | Tuition Value`, description, band, body, jsonLd, generatedAt, image: img }));
+    pages.set(path, page({ path, title, description, band, body, jsonLd, generatedAt, image: img }));
   }
 
   // ----- one page per major -----

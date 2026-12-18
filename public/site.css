@@ -1171,3 +1171,45 @@ tbody tr:hover .rng-bar {
     padding-top: 2px;
   }
 }
+
+/* ---------- Cost / Salaries switch on college pages ---------- */
+.view-switch {
+  display: inline-grid;
+  margin: 0 0 28px;
+}
+.view-switch button {
+  padding: 10px 18px;
+  font-size: 15px;
+}
+.view-switch[hidden],
+.view-next [hidden] {
+  display: none;
+}
+.view-next {
+  margin: 40px 0 0;
+}
+.view-next button {
+  padding: 0;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--green);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(27, 122, 79, 0.35);
+}
+.view-next button:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 560px) {
+  .view-switch {
+    display: grid;
+    width: 100%;
+  }
+  .view-switch[hidden] {
+    display: none;
+  }
+}
