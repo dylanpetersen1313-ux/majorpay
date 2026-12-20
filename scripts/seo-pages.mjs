@@ -1093,6 +1093,7 @@ ${cta(`<strong>Find your price.</strong> Net price depends on family income. Ent
 ${searchBox({ label: "Search colleges", placeholder: "Search by college, abbreviation, city or state" })}
 ${conferenceFilter(conferences)}
 ${filterStatus("college")}
+<p class="note">Can't find the school you're looking for? We're still adding colleges. If you need something specific, email us at <a href="mailto:tuitionvalue@gmail.com">tuitionvalue@gmail.com</a>.</p>
 ${stateMap(
   states.map((st) => {
     const list = byState.get(st);
