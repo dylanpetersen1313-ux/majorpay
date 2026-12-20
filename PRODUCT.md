@@ -34,7 +34,7 @@ Families research on phones and laptops, often landing on one college or major p
 
 ## Evidence on Hand
 
-- Data: `public/salaries.json` (about 1,900 colleges with program salaries, sticker and net prices, and net price by income bracket), from College Scorecard and IPEDS; method explained at `/methodology.html`.
+- Data: `public/salaries.json` (colleges with program salaries, sticker and net prices, and net price by income bracket), from College Scorecard and IPEDS; method explained at `/methodology.html`.
 - College photos from Wikimedia Commons with credits (`data/college-images.json`).
 - No testimonials, user counts, press or rankings exist. Don't invent any.
 

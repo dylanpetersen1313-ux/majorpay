@@ -165,12 +165,10 @@ function Methodology() {
           </Reveal>
 
           <Reveal className="mt-12">
-            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-xl border border-line bg-line">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
               {[
-                [fmtCount(stats.schoolCount), "colleges"],
                 [fmtCount(stats.majorCount), "majors"],
                 [fmtCount(stats.programCount), "college-and-major programs with salary data"],
-                [fmtCount(stats.pricedSchoolCount), "colleges with federal price data"],
               ].map(([value, label]) => (
                 <div key={label} className="bg-paper px-5 py-5">
                   <dd className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.03em] text-ink">{value}</dd>

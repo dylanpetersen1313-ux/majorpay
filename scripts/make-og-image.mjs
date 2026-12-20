@@ -37,7 +37,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
 </style></head><body>
 <div class="logo"><svg width="44" height="44" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1f5c46"/><path d="M8 22 L8 17 L13 20 L19 12 L24 15" stroke="#faf8f3" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Tuition</b><span>Value</span></div></div>
 <h1>What college costs, and <em>what it pays.</em></h1>
-<div class="foot"><div>Net price and salary for <strong>${data.schoolCount.toLocaleString("en-US")} colleges</strong> and <strong>${data.majorCount} majors</strong>, from federal data.</div><div>tuitionvalue.com</div></div>
+<div class="foot"><div>Net price and salary for <strong>U.S. colleges</strong> and <strong>${data.majorCount} majors</strong>, from federal data.</div><div>tuitionvalue.com</div></div>
 </body></html>`;
 
 const dir = mkdtempSync(join(tmpdir(), "og-"));
