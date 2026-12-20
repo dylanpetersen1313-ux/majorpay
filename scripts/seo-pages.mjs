@@ -184,7 +184,7 @@ const stats = (items) =>
     .map(([value, label, good]) => `<div class="stat"><dt>${esc(label)}</dt><dd${good ? ' class="good"' : ""}>${value}</dd></div>`)
     .join("")}</dl>`;
 
-const cta = (text, href = "/#calculator") => `<div class="cta"><p>${text}</p><a class="btn" href="${href}">Open the calculator</a></div>`;
+const cta = (text, href = "/#calculator") => `<div class="cta"><p>${text}</p><a class="btn" href="${href}"${href.includes("?") ? ' rel="nofollow"' : ""}>Open the calculator</a></div>`;
 
 // Share button for the top of college and major pages. Phones get the
 // device share menu (copies the link where there is none). Script: SHARE_SCRIPT.

@@ -27,5 +27,7 @@ Allow: /
 # Everyone else, including regular search engines
 User-agent: *
 Allow: /
+# Calculator share links (/?t=...) are the home page again; keep crawlers off them.
+Disallow: /*?t=
 
 Sitemap: https://tuitionvalue.com/sitemap.xml
