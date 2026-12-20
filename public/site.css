@@ -1007,6 +1007,9 @@ td a:hover {
 .map-view > svg * {
   vector-effect: non-scaling-stroke;
 }
+.map-view > svg {
+  touch-action: pan-y; /* page still scrolls; two-finger pinch zooms the map, not the page */
+}
 .map.zoomed .map-view > svg {
   touch-action: none; /* a finger drag moves the map instead of the page */
   cursor: grab;

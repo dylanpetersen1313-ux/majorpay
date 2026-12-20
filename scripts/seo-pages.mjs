@@ -432,28 +432,56 @@ ${Object.entries(MAP_METRICS)
   const base = svg.getAttribute("viewBox").split(" ").map(Number);
   const zoomBtns = Object.fromEntries([...map.querySelectorAll("[data-zoom]")].map((b) => [b.dataset.zoom, b]));
   const dragHint = map.querySelector(".map-drag-hint");
-  const STEPS = [1, 1.6, 2.6, 4, 6];
-  let step = 0, cx = base[0] + base[2] / 2, cy = base[1] + base[3] / 2;
+  const STEPS = [1, 1.6, 2.6, 4, 6], MAXK = STEPS[STEPS.length - 1];
+  let k = 1, cx = base[0] + base[2] / 2, cy = base[1] + base[3] / 2;
   function view() {
-    const k = STEPS[step], w = base[2] / k, h = base[3] / k;
+    const w = base[2] / k, h = base[3] / k;
     cx = Math.min(Math.max(cx, base[0] + w / 2), base[0] + base[2] - w / 2);
     cy = Math.min(Math.max(cy, base[1] + h / 2), base[1] + base[3] - h / 2);
     svg.setAttribute("viewBox", [cx - w / 2, cy - h / 2, w, h].map((v) => v.toFixed(1)).join(" "));
-    zoomBtns.in.disabled = step === STEPS.length - 1;
-    zoomBtns.out.disabled = zoomBtns.reset.disabled = step === 0;
-    map.classList.toggle("zoomed", step > 0);
-    dragHint.hidden = step === 0;
+    zoomBtns.in.disabled = k >= MAXK - 0.01;
+    zoomBtns.out.disabled = zoomBtns.reset.disabled = k <= 1.01;
+    map.classList.toggle("zoomed", k > 1.01);
+    dragHint.hidden = k <= 1.01;
   }
-  zoomBtns.in.addEventListener("click", () => { step = Math.min(step + 1, STEPS.length - 1); view(); });
-  zoomBtns.out.addEventListener("click", () => { step = Math.max(step - 1, 0); view(); });
-  zoomBtns.reset.addEventListener("click", () => { step = 0; view(); });
-  let drag = null, moved = false;
+  zoomBtns.in.addEventListener("click", () => { k = STEPS.find((v) => v > k + 0.01) || MAXK; view(); });
+  zoomBtns.out.addEventListener("click", () => { k = [...STEPS].reverse().find((v) => v < k - 0.01) || 1; view(); });
+  zoomBtns.reset.addEventListener("click", () => { k = 1; view(); });
+  // Fingers: one finger drags a zoomed map; two fingers pinch to zoom, keeping
+  // the point between them in place (so moving them together pans too).
+  const ptrs = new Map();
+  let drag = null, pinch = null, moved = false;
+  const pair = () => {
+    const [p, q] = [...ptrs.values()];
+    return { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+  };
+  const startDrag = (p) => {
+    drag = { x: p.x, y: p.y, cx, cy, per: base[2] / k / svg.getBoundingClientRect().width };
+  };
   svg.addEventListener("pointerdown", (e) => {
-    if (step === 0 || e.button > 0) return;
-    drag = { x: e.clientX, y: e.clientY, cx, cy, per: base[2] / STEPS[step] / svg.getBoundingClientRect().width };
-    moved = false;
+    if (e.pointerType === "mouse" && e.button > 0) return;
+    if (!ptrs.size) moved = false;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) {
+      const m = pair(), r = svg.getBoundingClientRect(), w = base[2] / k, h = base[3] / k;
+      pinch = { d: m.d, k, px: cx - w / 2 + ((m.x - r.left) / r.width) * w, py: cy - h / 2 + ((m.y - r.top) / r.height) * h };
+      drag = null;
+      moved = true;
+    } else if (ptrs.size === 1 && k > 1.01) startDrag(ptrs.get(e.pointerId));
   });
   addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && ptrs.size === 2) {
+      const m = pair(), r = svg.getBoundingClientRect();
+      k = Math.min(Math.max(pinch.k * m.d / pinch.d, 1), MAXK);
+      const w = base[2] / k, h = base[3] / k;
+      cx = pinch.px - ((m.x - r.left) / r.width) * w + w / 2;
+      cy = pinch.py - ((m.y - r.top) / r.height) * h + h / 2;
+      map.classList.add("dragging");
+      view();
+      return;
+    }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!moved && Math.hypot(dx, dy) < 6) return;
@@ -461,7 +489,13 @@ ${Object.entries(MAP_METRICS)
     cx = drag.cx - dx * drag.per; cy = drag.cy - dy * drag.per;
     view();
   });
-  const endDrag = () => { drag = null; map.classList.remove("dragging"); };
+  const endDrag = (e) => {
+    ptrs.delete(e.pointerId);
+    pinch = null;
+    drag = null;
+    if (ptrs.size === 1 && k > 1.01) startDrag([...ptrs.values()][0]);
+    if (!ptrs.size) map.classList.remove("dragging");
+  };
   addEventListener("pointerup", endDrag);
   addEventListener("pointercancel", endDrag);
   svg.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
